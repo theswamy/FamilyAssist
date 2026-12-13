@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FamilyAssist">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="FamilyAssist: the family's errands, lists, reminders and chat assistant.">
+
+<title>FamilyAssist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FFFFFF;--card:#FFFFFF;--line:#E6E6EA;--line2:#C9CBD1;--ink:#17181C;--mute:#6B6E76;--soft:#55585F;--accent:#C2410C;--rust:#9A3412;--ok:#2F6B3A;--chip:#F1F1F3;--bub:#F1F1F3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px}
+a{color:var(--accent)}a:hover{color:var(--rust)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.serif{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-0.01em}
+.page{padding:calc(14px + env(safe-area-inset-top)) 18px 24px;display:flex;flex-direction:column;gap:16px}
+.h1{font:700 30px/1.1 Inter,system-ui,sans-serif;letter-spacing:-0.02em;margin:0}
+.sub{color:var(--mute);font-size:13.5px;line-height:1.45;margin-top:4px;text-wrap:pretty}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer}
+.stack{display:flex;flex-direction:column;gap:10px}
+.btn{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:16px;font-weight:600;font-size:15.5px;text-align:center;width:100%}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{background:#9A3412}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center}
+.field{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;outline:none;font-size:16px;padding:13px 14px;min-height:50px;-webkit-appearance:none;appearance:none}
+select.field{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E655A' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.field:focus{border-color:var(--line2)}
+label.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.back{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;flex:1;min-height:48px;color:var(--mute);font-size:11.5px;font-weight:600;position:relative}
+.tab.on{color:var(--ink)}
+.badge{position:absolute;top:-4px;right:12px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(92px + env(safe-area-inset-bottom));height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;font-weight:600;box-shadow:0 10px 24px -8px rgba(140,60,20,.55);z-index:6}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));width:calc(100% - 36px);max-width:480px;background:var(--ink);color:var(--paper);padding:13px 16px;border-radius:16px;font-weight:500;z-index:20;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{border-radius:24px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seg{display:flex;gap:4px;background:var(--chip);border-radius:14px;padding:4px}
+.seg button{flex:1;padding:10px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mute);text-align:center}
+.seg button.on{background:var(--card);color:var(--ink)}
+.empty{padding:18px;border-radius:18px;border:1.5px dashed var(--line2);color:var(--mute);font-size:14px;line-height:1.45;text-align:center}
+.me-b{align-self:flex-end;max-width:82%;background:var(--ink);color:var(--paper);padding:11px 15px;border-radius:20px 20px 6px 20px;line-height:1.4}
+.spin{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.inline-add{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 14px}
+.inline-add input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;padding:11px 0}
+.sq{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+code.url{display:block;padding:10px 12px;background:var(--chip);border-radius:10px;font-size:12.5px;word-break:break-all;user-select:all;-webkit-user-select:all}
+/* ---- v3: conversational ---- */
+.bub{align-self:flex-start;max-width:88%;background:var(--bub);border-radius:20px 20px 20px 6px;padding:11px 14px;font-size:15px;line-height:1.45}
+.chatrow{display:flex;gap:12px;padding:12px 4px 0;align-items:flex-start;width:100%;text-align:left}
+.chatrow .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #EEEEF0;padding-bottom:12px}
+.chip{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--soft);white-space:nowrap}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:0 16px;height:46px}
+.searchbox input{flex:1;border:0;background:none;outline:none;font-size:16px;min-width:0}
+.composer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;z-index:6}
+.composer input{flex:1;min-width:0;border:0;background:var(--chip);border-radius:999px;min-height:46px;padding:11px 16px;font-size:16px;outline:none}
+.composer.above{bottom:calc(66px + env(safe-area-inset-bottom))}
+.mcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:92%;align-self:flex-start;background:#fff}
+.mcard .mr{display:flex;gap:10px;align-items:center;padding:10px 12px;width:100%;text-align:left}
+.mcard .mr+.mr{border-top:1px solid #EEEEF0}
+.qr{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;font-size:13.5px}
+/* ---- v2 additions ---- */
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);background:var(--chip);border-radius:999px;padding:5px 10px 5px 8px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.sync.saving i{background:#C98A1E;animation:dot 1s infinite}
+.sync.off{background:#F3DCCD;color:var(--rust)}.sync.off i{background:var(--rust)}
+.offbar{display:flex;gap:10px;align-items:center;background:#F3DCCD;color:var(--rust);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.35}
+.trow{position:relative;overflow:hidden}
+.trow:before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--stripe,transparent)}
+.trow.pending:after{content:'';position:absolute;right:8px;top:8px;width:6px;height:6px;border-radius:50%;background:#C98A1E}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.check.pop{animation:pop .35s ease-out}
+.just{animation:fadein .3s ease-out}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sum b{font:700 24px/1.1 Inter,system-ui,sans-serif}
+.sum span{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:6px;border-radius:3px;background:rgba(42,37,31,.1);overflow:hidden;width:100%}
+.meter>i{display:block;height:100%;border-radius:3px}
+.empty2{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;border-radius:18px;border:1.5px dashed var(--line2);color:var(--mute);font-size:14px;line-height:1.45;text-align:center}
+.bar{display:flex;align-items:center;gap:10px}
+.bar .track{flex:1;height:12px;border-radius:6px;background:var(--chip);overflow:hidden}
+.bar .track>i{display:block;height:100%;border-radius:6px}
+.bigbtn{width:100%;min-height:64px;border-radius:20px;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+.listening{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(181,85,46,.5)}100%{box-shadow:0 0 0 18px rgba(181,85,46,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+/* If you host this file outside Apps Script (e.g. GitHub Pages), paste your web-app /exec URL here. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwK6wfcLP71zPQ9ExE_C-KLeZfpQrTuc8LwW_ZcqL2vQJ2a__-EysTepUUM1fuu7b2lWg/exec';
+
+const PAL = [
+  { color: '#C8673F', soft: '#F3DCCD', ink: '#8E3F1F' }, { color: '#5E8B60', soft: '#DCE8D6', ink: '#3A5F3C' },
+  { color: '#C98A1E', soft: '#F5E3BC', ink: '#7A4F08' }, { color: '#4F72A0', soft: '#D9E3F0', ink: '#2F4C74' },
+  { color: '#8A5A9E', soft: '#E8DCEF', ink: '#5E3A70' }, { color: '#3F8A86', soft: '#D5EAE8', ink: '#285E5B' },
+  { color: '#B85570', soft: '#F3D9E0', ink: '#843650' }, { color: '#6B6B5E', soft: '#E4E2D8', ink: '#45453B' }
+];
+const RELS = ['Spouse', 'Parent', 'Child', 'Sibling', 'Grandparent', 'Home help', 'Other'];
+const LISTS = [['groceries', 'Groceries'], ['pharmacy', 'Pharmacy']];
+const TYPES = { errand: 'Errand', bill: 'Bill', appt: 'Appointment', chore: 'Chore' };
+const REMIND = { '': 'At the time', '15': '15 min before', '60': '1 hour before', '1440': 'A day before', none: 'No reminder' };
+const RECUR = { '': 'Does not repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month' };
+const IS_GAS = !!(window.google && google.script && google.script.run);
+
+const S = {
+  auth: load('fa-auth') || {}, people: [], tasks: [], lists: [], alerts: [], hasClaude: false, appUrl: '',
+  screen: 'loading', nav: [], personId: null, taskId: null, newWho: null, list: 'groceries',
+  chat: [], thinking: false, params: {}, loaded: false, pinError: '', demo: !IS_GAS && !API_URL, err: '',
+  todayScope: 'mine', log: {}, messages: [], _mc: -1, chatQ: '', groups: [], groupId: null, newGroup: '', invite: null, inviteErr: '', editGroupId: null,
+  outbox: load('fa-outbox') || [], lastSync: 0, offline: typeof navigator !== 'undefined' && navigator.onLine === false, flushing: false, justDone: '', listening: false
+};
+
+/* ---------- utils ---------- */
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nowISO = () => new Date().toISOString();
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => iso(new Date());
+function addDays(s, n) { const d = new Date((s || today()) + 'T00:00:00'); d.setDate(d.getDate() + n); return iso(d); }
+function addMonths(s, n) { const d = new Date((s || today()) + 'T00:00:00'); d.setMonth(d.getMonth() + n); return iso(d); }
+function dayDiff(s) { if (!s) return 999; return Math.round((new Date(s + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5); }
+function fmtTime(t) { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }
+function dueLabel(t) {
+  if (!t.due) return 'No date';
+  const n = dayDiff(t.due), d = new Date(t.due + 'T00:00:00');
+  const short = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  let s = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? 'Overdue · ' + short : n < 7 ? d.toLocaleDateString('en-IN', { weekday: 'long' }) : short;
+  return s + (t.time ? ' · ' + fmtTime(t.time) : '');
+}
+function amtNum(a) { return parseInt(String(a || '').replace(/[^\d]/g, ''), 10) || 0; }
+function fmtAmt(a) { a = String(a || '').trim(); if (!a) return ''; if (/^[\d,.\s]+$/.test(a)) return '₹' + amtNum(a).toLocaleString('en-IN'); return a; }
+const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const hmMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + (m || 0); };
+const minsUntil = t => hmMin(t.time) - hmMin(nowHM());
+const remindsOn = t => !!t.due && t.remind !== 'none';
+function soonFor(id) {
+  return S.tasks.filter(t => !t.done && t.who === id && t.due && dayDiff(t.due) === 0 && t.time && minsUntil(t) <= 30 && minsUntil(t) >= -90).sort((a, b) => a.time.localeCompare(b.time));
+}
+function nowBanner(id, big) {
+  const t = soonFor(id)[0]; if (!t) return '';
+  const m = minsUntil(t), when = m > 1 ? 'In ' + m + ' min' : m >= -1 ? 'Now' : (-m < 60 ? -m + ' min ago' : 'Earlier today');
+  const late = m < -1;
+  return `<div role="status" style="display:flex;align-items:center;gap:12px;background:${late ? 'var(--rust)' : 'var(--ink)'};color:#FFF8F0;border-radius:20px;padding:${big ? '18px' : '12px 12px 12px 14px'}">
+    <span class="sq" style="background:rgba(255,248,240,.14);${big ? 'width:52px;height:52px' : ''}">${icon('bell', '#FFF8F0', big ? 26 : 20)}</span>
+    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:${big ? 16 : 12.5}px;font-weight:700;opacity:.85">${esc(when)} · ${esc(fmtTime(t.time))}</span><span style="font-size:${big ? 22 : 15.5}px;font-weight:700;line-height:1.25">${esc(t.title)}</span></span>
+    <button data-a="toggle" data-id="${esc(t.id)}" style="background:#FFF8F0;color:var(--ink);border-radius:999px;padding:${big ? '14px 18px;font-size:18px' : '9px 14px;font-size:14px'};font-weight:700;flex:none">Done</button></div>`;
+}
+// While the app is open, nudge the person when one of their timed errands comes due (calendar alerts cover the rest).
+function nudge() {
+  if (!S.loaded || !S.auth.me || document.visibilityState !== 'visible') return;
+  const key = 'fa-nudged-' + today(); const seen = load(key) || [];
+  const due = S.tasks.filter(t => !t.done && t.who === S.auth.me && t.due && dayDiff(t.due) === 0 && t.time && t.remind !== 'none' && minsUntil(t) <= 0 && minsUntil(t) > -10 && !seen.includes(t.id));
+  if (!due.length) return;
+  due.forEach(t => seen.push(t.id)); save(key, seen);
+  toast('Time for: ' + due.map(t => t.title).join(', '));
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  if (!isTyping()) render();
+}
+function gcalUrl(t) {
+  const tm = t.time || '09:00', d = t.due.replace(/-/g, ''), e = hmMin(tm) + 15;
+  const end = String(Math.floor(e / 60) % 24).padStart(2, '0') + String(e % 60).padStart(2, '0');
+  const g = t.group && G(t.group);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.title) +
+    '&dates=' + d + 'T' + tm.replace(':', '') + '00/' + d + 'T' + end + '00&ctz=Asia%2FKolkata&details=' + encodeURIComponent((t.amount ? 'Amount: ' + t.amount + '\n' : '') + (g ? 'Group: ' + g.name + '\n' : '') + (t.notes || ''));
+}
+function compactINR(n) { return n >= 1e7 ? (n / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr' : n >= 1e5 ? (n / 1e5).toFixed(1).replace(/\.0$/, '') + 'L' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); }
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const emptyState = (ic, title, sub) => `<div class="empty2"><span class="sq" style="border-radius:50%;background:var(--chip)">${icon(ic, '#6E655A', 20)}</span><span style="font-weight:600;color:var(--soft)">${esc(title)}</span>${sub ? `<span style="font-size:13px">${esc(sub)}</span>` : ''}</div>`;
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
+const isTyping = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
+const P = id => S.people.find(p => p.id === id) || { id, name: 'Someone', color: 7 };
+const pal = p => PAL[Number(p.color) || 0] || PAL[7];
+const me = () => P(S.auth.me);
+const isAdmin = () => !!me().admin;
+const byDue = (a, b) => dayDiff(a.due) - dayDiff(b.due) || String(a.time || '').localeCompare(String(b.time || ''));
+const openTasks = () => S.tasks.filter(t => !t.done).sort(byDue);
+const newAlerts = () => isAdmin() ? S.alerts.filter(a => a.status === 'new') : [];
+let toastT;
+function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = 'none'; }, 2600); }
+const scrollBottom = () => setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30);
+
+/* ---------- icons ---------- */
+const IC = {
+  back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', tick: '<path d="M5 12l4 4 10-10"/>', chev: '<path d="M9 5l7 7-7 7"/>',
+  fam: '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M15.5 14.2c2.6-.3 4.6 1.2 5.2 4.3"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20h18"/>',
+  send: '<path d="M12 19V5M6 11l6-6 6 6"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  refresh: '<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+  bellOff: '<path d="M6 16V11a6 6 0 019.5-4.9M18 11v5l1.5 2H8M10 20.5a2 2 0 004 0M4 4l16 16"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V17h0A1.5 1.5 0 014 15.5z"/>',
+  rupee: '<path d="M7 5h10M7 9h10M7 5c5 0 7 1.5 7 4s-3 4-7 4l7 7"/>',
+  speak: '<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>'
+};
+function icon(n, c = 'currentColor', s = 20, w = 2) {
+  if (n === 'spark') return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+}
+function av(p, s = 44, bg) { const c = pal(p); return `<div style="width:${s}px;height:${s}px;border-radius:50%;background:${bg || c.soft};color:${c.ink};display:grid;place-items:center;font:700 ${Math.round(s * .4)}px Inter,system-ui,sans-serif;flex:none">${esc((p.name || '?')[0])}</div>`; }
+const hdr = (title, sub) => `<div style="display:flex;align-items:center;gap:12px"><button type="button" class="back" data-a="back" aria-label="Back">${icon('back', '#2A251F', 18, 2.2)}</button><div style="min-width:0"><div class="serif" style="font-size:22px;line-height:1.15">${title}</div>${sub ? `<div style="font-size:12.5px;color:var(--mute)">${sub}</div>` : ''}</div></div>`;
+const opts = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const fam = () => S.people.filter(p => !p.guest);
+const isGuest = () => !!S.auth.guest;
+const G = id => S.groups.find(g => g.id === id);
+const gMembers = g => String((g && g.members) || '').split(',').map(x => x.trim()).filter(Boolean);
+const gActive = g => !!g && !(g.archived === true || g.archived === 'TRUE') && (g.kind !== 'timebound' || !g.end || dayDiff(g.end) >= 0);
+const gPeople = g => gMembers(g).map(id => S.people.find(p => p.id === id)).filter(Boolean);
+function genCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(8); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.random() * 256; }); return Array.from(b, x => a[x % a.length]).join(''); }
+function gWhen(g) {
+  const f = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  if (g.archived === true || g.archived === 'TRUE') return 'Ended';
+  if (g.kind !== 'timebound') return 'Ongoing' + (g.start ? ' · since ' + f(g.start) : '');
+  if (!g.end) return 'Time-bound';
+  const n = dayDiff(g.end);
+  return (g.start ? f(g.start) + ' – ' : 'Until ') + f(g.end) + ' · ' + (n < 0 ? 'ended' : n === 0 ? 'last day' : n + ' day' + (n > 1 ? 's' : '') + ' left');
+}
+function gProgress(g) { if (g.kind !== 'timebound' || !g.start || !g.end) return null; const a = dayDiff(g.start), b = dayDiff(g.end); const tot = b - a; return tot > 0 ? Math.min(100, Math.max(0, Math.round(100 * -a / tot))) : 100; }
+const inviteUrl = g => { const base = S.appUrl || location.href.split('?')[0]; return base + (base.includes('?') ? '&' : '?') + 'join=' + encodeURIComponent(g.code || ''); };
+const peopleOpts = (sel, list) => (list || fam()).map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+
+/* ---------- backend ---------- */
+function call(req) {
+  req = Object.assign({}, req, { pin: S.auth.pin, token: S.auth.token, me: S.auth.me });
+  if (IS_GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(req));
+  if (API_URL) return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) }).then(r => r.json());
+  return new Promise(res => setTimeout(() => res(Demo.api(req)), 250));
+}
+const tableKey = t => ({ People: 'people', Tasks: 'tasks', Lists: 'lists', Alerts: 'alerts', Groups: 'groups', Messages: 'messages' })[t];
+/* Outbox: every change is applied on screen at once, saved to this phone, then sent to the Sheet in order.
+   If the phone is offline or Apps Script fails, the change waits here and is retried. Nothing is thrown away. */
+function applyLocal(op) {
+  const k = tableKey(op.table);
+  if (op.kind === 'remove') { S[k] = S[k].filter(x => x.id !== op.id); return; }
+  const arr = S[k], i = arr.findIndex(x => x.id === op.row.id);
+  if (i >= 0) arr[i] = Object.assign({}, arr[i], op.row); else arr.push(Object.assign({}, op.row));
+}
+const pendingIds = () => new Set(S.outbox.map(o => o.kind === 'remove' ? o.id : o.row.id));
+function enqueue(op) { applyLocal(op); S.outbox.push(op); save('fa-outbox', S.outbox); render(); flush(); }
+function put(table, row) { enqueue({ kind: 'upsert', table, row }); }
+function del(table, id) { enqueue({ kind: 'remove', table, id }); }
+async function flush() {
+  if (S.flushing || !S.outbox.length || !S.auth.pin) return;
+  S.flushing = true; renderSync();
+  while (S.outbox.length) {
+    const op = S.outbox[0];
+    try {
+      const r = await call(op.kind === 'remove' ? { action: 'remove', table: op.table, id: op.id } : { action: 'upsert', table: op.table, row: op.row });
+      if (r && r.error) {
+        if (/pin/i.test(r.error) || r.invite) break;   // signed out: keep the change for after sign-in
+        S.outbox.shift();                          // a bad row would block the queue forever; drop it and say so
+        toast('One change couldn’t be saved: ' + r.error);
+      } else S.outbox.shift();
+      save('fa-outbox', S.outbox);
+      if (S.offline) { S.offline = false; render(); }
+    } catch (e) { S.offline = true; break; }
+  }
+  S.flushing = false;
+  if (!S.outbox.length) S.lastSync = Date.now();
+  if (!isTyping()) render(); else renderSync();
+}
+function syncState() {
+  if (S.demo) return { cls: '', text: 'Demo' };
+  if (S.offline) return { cls: 'off', text: S.outbox.length ? S.outbox.length + ' waiting' : 'Offline' };
+  if (S.flushing || S.outbox.length) return { cls: 'saving', text: 'Saving…' };
+  if (!S.lastSync) return { cls: 'saving', text: 'Syncing…' };
+  const s = Math.round((Date.now() - S.lastSync) / 1000);
+  return { cls: '', text: s < 45 ? 'Synced just now' : s < 3600 ? 'Synced ' + Math.round(s / 60) + ' min ago' : 'Synced ' + Math.round(s / 3600) + ' h ago' };
+}
+const syncPill = () => { const s = syncState(); return `<button class="sync ${s.cls}" data-a="refresh" data-sync aria-label="Sync status: ${esc(s.text)}. Tap to refresh."><i></i>${esc(s.text)}</button>`; };
+function renderSync() { document.querySelectorAll('[data-sync]').forEach(el => { el.outerHTML = syncPill(); }); }
+const offBar = () => S.offline && !S.demo ? `<div class="offbar" role="status">${icon('refresh', '#8E3F1F', 18)}<span style="flex:1">No connection to the family sheet.${S.outbox.length ? ' ' + S.outbox.length + ' change' + (S.outbox.length > 1 ? 's are' : ' is') + ' saved on this phone and will go through when you’re back online.' : ' You’re seeing the last copy.'}</span></div>` : '';
+function getParams() {
+  return new Promise(res => {
+    if (IS_GAS && google.script.url) google.script.url.getLocation(l => res(l.parameter || {}));
+    else res(Object.fromEntries(new URLSearchParams(location.search)));
+  });
+}
+async function refresh(first) {
+  let r;
+  try { r = await call({ action: 'bootstrap' }); }
+  catch (e) {
+    S.offline = true;
+    if (first) {
+      const cache = load('fa-cache');
+      if (cache && S.auth.me) { Object.assign(S, { groups: [] }, cache, { loaded: true }); S.screen = 'home'; render(); return; }
+      S.screen = 'error'; S.err = String(e.message || e); render();
+    } else if (!isTyping()) render(); else renderSync();
+    return;
+  }
+  if (r.error && (r.invite || S.auth.guest)) {
+    S.auth = {}; S.outbox = []; save('fa-auth', S.auth); save('fa-outbox', []); S.loaded = false; S.nav = []; S.screen = 'expired'; S.inviteErr = r.error; render(); return;
+  }
+  if (r.error) {
+    S.auth = {}; save('fa-auth', S.auth); S.loaded = false; S.screen = 'login'; S.pinError = /pin/i.test(r.error) ? 'That PIN didn’t work.' : r.error; render(); return;
+  }
+  Object.assign(S, { people: r.people || [], tasks: r.tasks || [], lists: r.lists || [], groups: r.groups || [], messages: r.messages || [], alerts: r.alerts || [], hasClaude: !!r.hasClaude, appUrl: API_URL ? location.href.split(/[?#]/)[0] : (r.appUrl || ''), loaded: true, offline: false });
+  S.outbox.forEach(applyLocal);   // keep unsent changes on screen over the fresh copy
+  if (!S.outbox.length) S.lastSync = Date.now(); else flush();
+  ensureProactive();
+  save('fa-cache', { people: S.people, tasks: S.tasks, lists: S.lists, groups: S.groups, messages: S.messages, alerts: S.alerts, hasClaude: S.hasClaude, appUrl: S.appUrl });
+  if (first) {
+    save('fa-auth', S.auth);
+    if (S.params.person && S.people.some(p => p.id === S.params.person)) { S.auth.me = S.params.person; save('fa-auth', S.auth); }
+    S.screen = S.auth.guest ? 'home' : S.auth.me && fam().some(p => p.id === S.auth.me) ? 'home' : 'who';
+    if (S.screen === 'home') { const r2 = await call({ action: 'bootstrap' }); if (!r2.error) S.alerts = r2.alerts || []; }
+    render(); return;
+  }
+  if (!isTyping()) render();
+}
+async function boot() {
+  S.params = await getParams();
+  const code = String(S.params.join || '').trim();
+  if (code && !S.auth.pin) {
+    S.screen = 'loading'; render();
+    let r;
+    if (S.auth.token) {                                          // already a guest on this phone: just add the new group
+      try { r = await call({ action: 'join', code }); } catch (e) { r = { error: 'Couldn’t connect. Try again.' }; }
+      if (!r.error) { S.groupId = r.group; await refresh(true); return; }
+    }
+    try { r = await call({ action: 'peek', code }); } catch (e) { r = { error: 'Couldn’t connect. Try again.' }; }
+    if (r.error) { S.inviteErr = r.error; S.screen = 'expired'; } else { S.invite = Object.assign({ code }, r); S.screen = 'join'; }
+    render(); return;
+  }
+  if (!S.auth.pin && !S.auth.token) { S.screen = 'login'; render(); return; }
+  S.screen = 'loading'; render();
+  await refresh(true);
+}
+
+/* ---------- actions ---------- */
+function go(screen, extra) { S.nav.push({ screen: S.screen, personId: S.personId, taskId: S.taskId }); Object.assign(S, { screen }, extra || {}); render(); window.scrollTo(0, 0); }
+function back() { const p = S.nav.pop() || { screen: 'home' }; Object.assign(S, p); render(); }
+function tab(s) { S.nav = []; S.screen = s; render(); window.scrollTo(0, 0); }
+function nextDue(t) {
+  let n = t.due || today();
+  do { n = t.recur === 'daily' ? addDays(n, 1) : t.recur === 'weekly' ? addDays(n, 7) : addMonths(n, 1); } while (dayDiff(n) < 0);
+  return n;
+}
+function toggleDone(id) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  const done = !t.done;
+  S.justDone = done ? id : '';
+  if (done && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  put('Tasks', { id, done, doneAt: done ? nowISO() : '', updatedAt: nowISO() });
+  setTimeout(() => { S.justDone = ''; }, 600);
+  if (done && t.recur) {
+    const n = nextDue(t);
+    put('Tasks', Object.assign({}, t, { id: uid(), due: n, done: false, doneAt: '', eventId: '', calSig: '', createdAt: nowISO(), updatedAt: nowISO() }));
+    toast('Done. Next one: ' + dueLabel({ due: n }).toLowerCase());
+  } else if (done) toast(t.who === S.auth.me ? 'Marked done' : 'Marked done for ' + P(t.who).name);
+}
+async function sendChat(text) {
+  text = String(text || '').trim(); if (!text) return;
+  S.chat.push({ from: 'me', text }); S.thinking = true; render(); scrollBottom();
+  let r;
+  try { r = await call({ action: 'assistant', text }); } catch (e) { r = { error: String(e.message || e) }; }
+  S.thinking = false;
+  S.chat.push(r.error ? { from: 'bot', error: r.error } : { from: 'bot', reply: r.reply || '', tasks: r.tasks || [], items: r.items || [], state: '' });
+  if (S.screen === 'assistant') { render(); scrollBottom(); }
+}
+function acceptDraft(i) {
+  const m = S.chat[i]; if (!m || m.state) return;
+  (m.tasks || []).forEach(d => put('Tasks', {
+    id: uid(), title: d.title, who: S.people.some(p => p.id === d.who) ? d.who : S.auth.me, by: S.auth.me, due: d.due || '', time: d.time || '',
+    type: TYPES[d.type] ? d.type : 'errand', amount: fmtAmt(d.amount), recur: RECUR[d.recur || ''] !== undefined ? (d.recur || '') : '', notes: '',
+    done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO()
+  }));
+  (m.items || []).forEach(it => put('Lists', { id: uid(), list: LISTS.some(l => l[0] === it.list) ? it.list : 'groceries', text: it.text, by: S.auth.me, done: false, createdAt: nowISO() }));
+  m.state = 'added'; render();
+  toast(m.tasks && m.tasks.length ? 'Assigned. Everyone can see it.' : 'Added to the list');
+}
+function addAlert(id) {
+  const a = S.alerts.find(x => x.id === id); if (!a) return;
+  put('Tasks', {
+    id: uid(), title: a.title, who: a.who || S.auth.me, by: S.auth.me, due: a.due || today(), time: '',
+    type: /pay|bill|card|fee/i.test(a.title) ? 'bill' : 'errand', amount: a.amount || '', recur: '',
+    notes: 'From ' + a.from + ': ' + (a.snippet || a.subject || ''), done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO()
+  });
+  put('Alerts', { id, status: 'added', who: a.who || S.auth.me, updatedAt: nowISO() });
+  toast('Added for ' + P(a.who || S.auth.me).name);
+}
+
+const A = {
+  go: d => go(d.s), back, tab: d => tab(d.s),
+  openPerson: d => go('person', { personId: d.id }),
+  openTask: d => go('task', { taskId: d.id }),
+  newTask: d => go('newTask', { taskId: null, newWho: d.who || S.auth.me, newGroup: d.group || (isGuest() && S.groupId) || '' }),
+  openGroup: d => go('group', { groupId: d.id }),
+  newGroup: () => go('groupForm', { editGroupId: null }),
+  editGroup: d => go('groupForm', { editGroupId: d.id }),
+  newCode: d => { if (!confirm('Make a new invite link? The old link stops working. People who already joined stay in.')) return; put('Groups', { id: d.id, code: genCode(), updatedAt: nowISO() }); toast('New link ready'); },
+  copyInvite: async d => { const g = G(d.id); try { await navigator.clipboard.writeText(inviteUrl(g)); toast('Link copied'); } catch (e) { toast('Press and hold the link to copy it'); } },
+  shareInvite: async d => { const g = G(d.id); try { await navigator.share({ title: g.name, text: inviteText(g), url: inviteUrl(g) }); } catch (e) {} },
+  endGroup: d => { if (!confirm('End this group? Guests lose access straight away. Family can still see it under Past groups.')) return; put('Groups', { id: d.id, archived: true, updatedAt: nowISO() }); toast('Group ended'); },
+  reopenGroup: d => { const g = G(d.id); const row = { id: d.id, archived: false, updatedAt: nowISO() }; if (g.kind === 'timebound' && g.end && dayDiff(g.end) < 0) row.end = addDays(today(), 14); put('Groups', row); toast(row.end ? 'Reopened for two more weeks' : 'Group reopened'); },
+  removeMember: async d => {
+    const g = G(d.group), p = P(d.id);
+    if (!confirm('Remove ' + p.name + ' from ' + g.name + '?' + (p.guest ? ' They will no longer be able to open it.' : ''))) return;
+    put('Groups', { id: g.id, members: gMembers(g).filter(x => x !== d.id).join(','), updatedAt: nowISO() });
+    if (p.guest) try { await call({ action: 'removeMember', group: g.id, person: d.id }); } catch (e) {}
+    toast(p.name + ' removed');
+  },
+  leaveGroup: async d => {
+    const g = G(d.id); if (!confirm('Leave ' + g.name + '? You’ll need a new invite to come back.')) return;
+    let r; try { r = await call({ action: 'leave', group: d.id }); } catch (e) { r = { error: 'Couldn’t connect. Try again.' }; }
+    if (r.error) { toast(r.error); return; }
+    S.nav = []; S.groupId = null; S.screen = 'home'; await refresh(); toast('You left ' + g.name);
+  },
+  previewGuest: d => { const p = P(d.id); S.famAuth = S.auth; S.auth = { token: p.token, me: p.id, guest: true }; S.nav = []; S.groupId = d.group; S.screen = 'home'; refresh(true); },
+  backToFamily: () => { S.auth = S.famAuth || { pin: '2026', me: 'sanjay' }; S.famAuth = null; save('fa-auth', S.auth); S.nav = []; S.screen = 'home'; refresh(true); },
+  toggle: d => toggleDone(d.id),
+  delTask: d => { if (confirm('Delete this errand?')) { del('Tasks', d.id); back(); toast('Deleted'); } },
+  pickMe: d => { S.auth.me = d.id; save('fa-auth', S.auth); S.nav = []; S.screen = 'home'; render(); refresh(); },
+  switchUser: () => { S.nav = []; S.screen = 'who'; render(); },
+  signOut: () => {
+    if (isGuest() && !confirm('Sign out? You’ll need a fresh invite link to get back in.')) return;
+    if (!isGuest() && !confirm(S.outbox.length ? S.outbox.length + ' change(s) haven’t reached the sheet yet and will be lost. Sign out anyway?' : 'Sign out on this phone?')) return;
+    S.auth = {}; S.outbox = []; save('fa-auth', S.auth); save('fa-outbox', []); try { localStorage.removeItem('fa-cache'); } catch (e) {}
+    S.loaded = false; S.nav = []; S.screen = 'login'; render();
+  },
+  readAloud: () => readAloud(),
+  listen: () => listen(),
+  listTab: d => { S.list = d.id; render(); },
+  todayScope: d => { S.todayScope = d.s; render(); },
+  say: d => sendSay(d.text),
+  undo: d => {
+    const m = S.messages.find(x => x.id === d.mid); if (!m || m.undone) return;
+    const c = pc(m);
+    (c.undo || []).slice().reverse().forEach(o => { if (o.op === 'del') del(o.table, o.id); else if (o.op === 'put' && o.row && o.row.id) put(o.table, o.row); });
+    put('Messages', { id: m.id, undone: true }); toast('Undone');
+  },
+  alertAct: d => {
+    const m = S.messages.find(x => x.id === d.mid); if (!m) return;
+    const c = pc(m); if (!c.alert || c.alert.state) return;
+    if (d.do === 'task') addAlert(c.alert.id); else { put('Alerts', { id: c.alert.id, status: 'ignored', updatedAt: nowISO() }); toast('Marked as fine'); }
+    c.alert.state = d.do === 'task' ? 'added' : 'ok';
+    put('Messages', { id: m.id, cards: JSON.stringify(c) });
+  },
+  toggleItem: d => { const it = S.lists.find(x => x.id === d.id); if (it) put('Lists', { id: d.id, done: !it.done }); },
+  clearChecked: () => S.lists.filter(x => x.list === S.list && x.done).forEach(x => del('Lists', x.id)),
+  acceptDraft: d => acceptDraft(+d.i),
+  dismissDraft: d => { S.chat[+d.i].state = 'dismissed'; render(); },
+  suggest: d => sendChat(d.text),
+  addAlert: d => addAlert(d.id),
+  ignoreAlert: d => put('Alerts', { id: d.id, status: 'ignored', updatedAt: nowISO() }),
+  scan: async () => { toast('Checking Gmail…'); let r; try { r = await call({ action: 'scan' }); } catch (e) { r = { error: 'Couldn’t reach Gmail' }; } await refresh(); toast(r.error ? r.error : r.count ? r.count + ' new alert' + (r.count > 1 ? 's' : '') + ' found' : 'No new alerts'); },
+  refresh: async () => { await flush(); await refresh(); toast(S.offline ? 'Still offline. Changes are saved on this phone.' : S.outbox.length ? 'Saving ' + S.outbox.length + ' change' + (S.outbox.length > 1 ? 's' : '') + '…' : 'Up to date'); },
+  retry: () => boot(),
+  resetDemo: () => { if (confirm('Reset demo data?')) { localStorage.removeItem('fa-demo'); refresh(); toast('Demo data reset'); } }
+};
+const F = {
+  login: v => { S.auth = { pin: String(v.pin || '').trim() }; S.pinError = ''; S.screen = 'loading'; render(); refresh(true); },
+  quickAdd: (v, f) => {
+    const title = String(v.title || '').trim(); if (!title) return;
+    const who = f.dataset.who;
+    put('Tasks', { id: uid(), title: title[0].toUpperCase() + title.slice(1), who, by: S.auth.me, due: '', time: '', type: 'errand', amount: '', recur: '', notes: '', done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO() });
+    toast(who === S.auth.me ? 'Added to your list' : 'Assigned to ' + P(who).name);
+    setTimeout(() => { const i = document.querySelector('form[data-f="quickAdd"] input'); if (i) i.focus(); }, 30);
+  },
+  task: (v, f) => {
+    const id = f.dataset.id;
+    const row = { title: String(v.title || '').trim(), who: v.who, group: v.group || '', due: v.due || '', time: v.time || '', type: v.type, amount: fmtAmt(v.amount), recur: v.recur || '', remind: v.remind || '', notes: String(v.notes || '').trim(), updatedAt: nowISO() };
+    if (!row.title) return;
+    if (id) { put('Tasks', Object.assign({ id }, row)); back(); toast('Saved'); }
+    else {
+      put('Tasks', Object.assign({ id: uid(), by: S.auth.me, done: false, doneAt: '', createdAt: nowISO() }, row)); back();
+      toast(row.who === S.auth.me ? 'Added to your list' : 'Assigned to ' + P(row.who).name + '. They’ll see it next time they open the app.');
+    }
+  },
+  listAdd: v => {
+    String(v.text || '').split(',').map(s => s.trim()).filter(Boolean).forEach(t =>
+      put('Lists', { id: uid(), list: S.list, text: t[0].toUpperCase() + t.slice(1), by: S.auth.me, done: false, createdAt: nowISO() }));
+    setTimeout(() => { const i = document.querySelector('form[data-f="listAdd"] input'); if (i) i.focus(); }, 30);
+  },
+  chat: v => sendChat(v.text),
+  say: (v, f) => { const t = String(v.text || '').trim(); if (!t) return; f.reset(); sendSay(t); },
+  threadAdd: (v, f) => {
+    const text = String(v.text || '').trim(); if (!text) return;
+    const who = f.dataset.who, log = (S.log[who] = S.log[who] || []);
+    log.push({ me: text });
+    const r = demoParse(text, who), said = [];
+    (r.items || []).forEach(it => put('Lists', { id: uid(), list: it.list, text: it.text, by: S.auth.me, done: false, createdAt: nowISO() }));
+    if ((r.items || []).length) said.push('Added ' + r.items.map(x => x.text).join(', ') + ' to ' + (r.items[0].list === 'pharmacy' ? 'Pharmacy' : 'Groceries') + '.');
+    (r.tasks || []).forEach(d => {
+      const row = { id: uid(), title: d.title, who: d.who || who, by: S.auth.me, due: d.due || '', time: d.time || '', type: d.type || 'errand', amount: d.amount || '', recur: d.recur || '', remind: '', notes: '', done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO() };
+      put('Tasks', row);
+      said.push('Added for ' + P(row.who).name + ': ' + row.title + ' · ' + lcDue(row) + (row.recur ? ', ' + RECUR[row.recur].toLowerCase() : '') + '.' + (row.due ? '' : ' Tap it to add a date.'));
+    });
+    log.push({ bot: said.join(' ') || 'I didn’t catch an errand there. Try “Pay the gas bill Friday”.' });
+    render(); scrollBottom();
+    setTimeout(() => { const i = document.querySelector('form[data-f="threadAdd"] input'); if (i) i.focus(); }, 40);
+  },
+  groupAdd: (v, f) => {
+    const title = String(v.title || '').trim(); if (!title) return;
+    const g = G(f.dataset.group);
+    put('Tasks', { id: uid(), title: title[0].toUpperCase() + title.slice(1), who: v.who || S.auth.me, by: S.auth.me, due: '', time: '', type: 'errand', amount: '', recur: '', notes: '', done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO(), group: g.id });
+    toast(v.who === S.auth.me ? 'Added' : 'Assigned to ' + P(v.who).name);
+    setTimeout(() => { const i = document.querySelector('form[data-f="groupAdd"] input'); if (i) i.focus(); }, 30);
+  },
+  groupForm: (v, f) => {
+    const name = String(v.name || '').trim(); if (!name) return;
+    const kind = v.kind === 'timebound' ? 'timebound' : 'ongoing';
+    if (kind === 'timebound' && !v.end) { toast('Pick an end date for a time-bound group'); return; }
+    if (kind === 'timebound' && v.start && v.end < v.start) { toast('The end date is before the start date'); return; }
+    const id = f.dataset.id;
+    const fm = new FormData(f).getAll('fam');
+    if (!fm.includes(S.auth.me)) fm.push(S.auth.me);
+    if (id) {
+      const g = G(id), guests = gMembers(g).filter(x => P(x).guest);
+      put('Groups', { id, name, kind, start: v.start || '', end: kind === 'timebound' ? v.end : '', color: Number(v.color) || 0, members: fm.concat(guests).join(','), updatedAt: nowISO() });
+      back(); toast('Saved');
+    } else {
+      const nid = 'grp-' + uid();
+      put('Groups', { id: nid, name, kind, start: v.start || today(), end: kind === 'timebound' ? v.end : '', color: Number(v.color) || 0, members: fm.join(','), code: genCode(), by: S.auth.me, archived: false, createdAt: nowISO(), updatedAt: nowISO() });
+      S.nav = [{ screen: 'home' }]; S.screen = 'group'; S.groupId = nid; render(); window.scrollTo(0, 0);
+      toast('Group created. Share the invite link with anyone outside the family.');
+    }
+  },
+  join: async v => {
+    const name = String(v.name || '').trim(); if (!name) return;
+    S.screen = 'loading'; render();
+    let r; try { r = await call({ action: 'join', code: S.invite.code, name, note: v.note, email: v.email, phone: v.phone }); } catch (e) { r = { error: 'Couldn’t connect. Try again.' }; }
+    if (r.error) { S.screen = 'join'; render(); toast(r.error); return; }
+    S.auth = { token: r.token, me: r.me, guest: true }; save('fa-auth', S.auth);
+    S.groupId = r.group; S.invite = null; await refresh(true); toast('Welcome to the group');
+  },
+  guestMe: v => { put('People', { id: S.auth.me, name: String(v.name || '').trim() || me().name, note: String(v.note || '').trim(), email: String(v.email || '').trim(), phone: String(v.phone || '').trim() }); toast('Saved'); },
+  member: v => {
+    const name = String(v.name || '').trim(); if (!name) return;
+    const nm = name[0].toUpperCase() + name.slice(1);
+    let id = nm.toLowerCase().replace(/[^a-z0-9]/g, '') || 'member';
+    while (S.people.some(p => p.id === id)) id += '2';
+    put('People', { id, name: nm, rel: v.rel || '', color: Number(v.color) || 0, email: String(v.email || '').trim(), phone: String(v.phone || '').trim(), simple: v.simple === 'on', admin: false, createdAt: nowISO() });
+    S.nav = []; S.screen = 'home'; render(); toast(nm + ' added to the family');
+  },
+  simpleAsk: v => {
+    const text = String(v.text || '').trim(); if (!text) return;
+    put('Tasks', { id: uid(), title: text[0].toUpperCase() + text.slice(1), who: v.who, by: S.auth.me, due: today(), time: '', type: 'errand', amount: '', recur: '', notes: '', done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO() });
+    S.askDraft = ''; stopListening(); back(); toast('Sent. ' + P(v.who).name + ' will see it.');
+  }
+};
+const C = {
+  taskGroup: el => { const f = el.form, g = G(el.value), w = f.querySelector('select[name=who]'); const cur = w.value; const list = g ? gPeople(g) : fam(); w.innerHTML = peopleOpts(list.some(p => p.id === cur) ? cur : (list.some(p => p.id === S.auth.me) ? S.auth.me : (list[0] || {}).id), list); },
+  draftWho: el => { const m = S.chat[+el.dataset.i]; if (m && m.tasks[+el.dataset.k]) m.tasks[+el.dataset.k].who = el.value; },
+  alertWho: el => { const a = S.alerts.find(x => x.id === el.dataset.id); if (a) a.who = el.value; }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  const f = A[el.dataset.a]; if (f) f(el.dataset, el);
+});
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, h = F[f.dataset.f]; if (h) h(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'chatSearch') { S.chatQ = e.target.value; const q = S.chatQ.toLowerCase().trim(); document.querySelectorAll('.chatrow').forEach(r => { r.style.display = !q || r.dataset.q.includes(q) ? '' : 'none'; }); return; } const f = e.target.closest('form[data-f="simpleAsk"]'); if (f && e.target.name === 'text') S.askDraft = e.target.value; });
+document.addEventListener('change', e => { const h = C[e.target.dataset.c]; if (h) h(e.target); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loaded) refresh(); });
+window.addEventListener('online', () => { S.offline = false; if (S.loaded) { flush(); refresh(); } });
+window.addEventListener('offline', () => { S.offline = true; if (!isTyping()) render(); else renderSync(); });
+setInterval(renderSync, 20000);
+setInterval(nudge, 30000);
+setInterval(() => { if (document.visibilityState === 'visible' && S.loaded && !S.thinking) refresh(); }, 30000);
+
+/* ---------- voice (simple view) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function readAloud() {
+  if (!('speechSynthesis' in window)) return;
+  const m = me();
+  const open = S.tasks.filter(t => t.who === m.id && !t.done).sort(byDue);
+  const say = open.length
+    ? 'Good ' + greet() + ', ' + m.name + '. You have ' + open.length + ' thing' + (open.length > 1 ? 's' : '') + ' to do. ' +
+      open.map((t, i) => (i + 1) + '. ' + t.title + ', ' + dueLabel(t).replace(/·/g, ',') + '.').join(' ')
+    : 'Good ' + greet() + ', ' + m.name + '. Nothing left to do today.';
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(say);
+  u.lang = 'en-IN'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(x => /en[-_]IN/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function setListenBtn(on) {
+  S.listening = on;
+  const b = document.querySelector('[data-a="listen"]'); if (!b) return;
+  b.classList.toggle('listening', on);
+  b.style.background = on ? 'var(--accent)' : 'var(--card)'; b.style.color = on ? '#fff' : 'var(--ink)'; b.style.borderColor = on ? 'var(--accent)' : '#EADBBF';
+  b.innerHTML = icon('mic', on ? '#fff' : '#B5552E', 26) + (on ? 'Listening… tap to stop' : 'Tap and speak');
+}
+function stopListening() { if (rec) { try { rec.stop(); } catch (e) {} rec = null; } S.listening = false; }
+function listen() {
+  if (!SR) return;
+  if (S.listening) { stopListening(); setListenBtn(false); return; }
+  const ta = document.querySelector('form[data-f="simpleAsk"] textarea');
+  const base = ta ? ta.value.trim() : '';
+  rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false;
+  rec.onresult = e => {
+    const said = Array.from(e.results).map(r => r[0].transcript).join(' ').trim();
+    const v = (base ? base + ' ' : '') + said;
+    S.askDraft = v ? v[0].toUpperCase() + v.slice(1) : v;
+    if (ta) ta.value = S.askDraft;
+  };
+  rec.onerror = e => {
+    if (/not-allowed|service-not-allowed/.test(e.error)) { S.srBlocked = true; render(); toast('The microphone is blocked here. Use the microphone on your keyboard.'); }
+    else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Didn’t catch that. Try again.');
+  };
+  rec.onend = () => { rec = null; setListenBtn(false); };
+  try { rec.start(); setListenBtn(true); } catch (e) { S.srBlocked = true; render(); }
+}
+
+/* ---------- views ---------- */
+function render() {
+  const V = { loading: vLoading, login: vLogin, who: vWho, error: vError, home: vHomeChat, chats: vChats, family: vHome, person: vPerson, task: vTask, newTask: vTask, lists: vLists, upcoming: vUpcoming, alerts: vAlerts, assistant: vHomeChat, addMember: vAddMember, me: vMe, simpleAsk: vSimpleAsk, money: vMoney, today: vToday, group: vGroup, groupForm: vGroupForm, join: vJoin, expired: vExpired };
+  const simple = S.loaded && S.screen === 'home' && (me().simple === true || S.params.view === 'simple');
+  const guestScreens = { home: 1, group: 1, task: 1, newTask: 1, me: 1, loading: 1, expired: 1, join: 1 };
+  let view = V[S.screen] || vHome;
+  if (isGuest() && S.loaded && !guestScreens[S.screen]) view = vGuestHome;
+  else if (isGuest() && S.loaded && S.screen === 'home') view = vGuestHome;
+  else if (isGuest() && S.loaded && S.screen === 'me') view = vGuestMe;
+  document.getElementById('app').innerHTML = simple && !isGuest() ? vSimple() : view();
+  if (!simple && !isGuest() && (S.screen === 'home' || S.screen === 'assistant') && S._mc !== S.messages.length) { S._mc = S.messages.length; scrollBottom(); }
+}
+const demoNote = () => S.demo ? `<div style="font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:12px;padding:9px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span style="flex:1">Demo · data stays on this device</span><button data-a="resetDemo" style="font-weight:600;color:var(--accent);flex:none">Reset</button></div>` : '';
+
+function vLoading() { return `<div style="min-height:80vh;display:grid;place-items:center"><div class="spin"></div></div>`; }
+function vError() { return `<div class="page" style="min-height:80vh;justify-content:center;text-align:center"><h1 class="h1">Couldn’t connect</h1><div class="sub">${esc(S.err)}</div><button class="btn dark" data-a="retry">Try again</button></div>`; }
+function vLogin() {
+  return `<form data-f="login" class="page" style="min-height:90vh;justify-content:center;gap:22px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+    <div style="width:72px;height:72px;border-radius:22px;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 28px Inter,system-ui,sans-serif">FA</div>
+    <h1 class="h1">FamilyAssist</h1><div class="sub" style="margin:0">Enter the family PIN to continue.</div></div>
+  <input class="field" name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Family PIN" required style="text-align:center;font-size:22px;letter-spacing:.3em">
+  ${S.pinError ? `<div style="color:var(--rust);font-weight:600;text-align:center">${esc(S.pinError)}</div>` : ''}
+  <button class="btn primary" type="submit">Continue</button>
+  ${S.demo ? `<div class="sub" style="text-align:center">Demo mode · the PIN is <b>2026</b></div>` : ''}</form>`;
+}
+function vWho() {
+  return `<div class="page" style="gap:18px"><div><h1 class="h1">Who’s using this phone?</h1><div class="sub">You can switch later from your profile.</div></div>
+  <div class="stack">${fam().map(p => `<button class="card row" data-a="pickMe" data-id="${esc(p.id)}" style="padding:14px 16px">${av(p, 48)}<span style="flex:1;font-weight:600;font-size:17px">${esc(p.name)}</span>${p.simple ? '<span class="pill" style="background:var(--chip)">Simple view</span>' : ''}${icon('chev', '#8C8273', 18)}</button>`).join('')}</div></div>`;
+}
+function tabs(a) {
+  if (isGuest()) return '';
+  const n = newAlerts().length;
+  const T = [['home', 'Chat', 'spark'], ['chats', 'Chats', 'chat'], ['today', 'Today', 'clock'], ['lists', 'Lists', 'list'], ['money', 'Money', 'rupee']];
+  return `<nav class="tabs">${T.map(([k, l, i]) => `<button class="tab ${a === k ? 'on' : ''}" data-a="tab" data-s="${k}">${icon(i, 'currentColor', 24)}<span>${l}</span>${k === 'alerts' && n ? `<span class="badge">${n}</span>` : ''}${k === 'today' && todayCount() ? `<span class="badge" style="background:var(--ink)">${todayCount()}</span>` : ''}</button>`).join('')}</nav>`;
+}
+const fab = () => isGuest() ? '' : `<button class="fab" data-a="newTask">${icon('plus', '#fff', 18, 2.4)}Errand</button>`;
+function taskRow(t, o) {
+  o = o || {};
+  const p = P(t.who), c = pal(p), n = dayDiff(t.due), pend = pendingIds().has(t.id) && !S.demo;
+  return `<div class="card row trow${pend ? ' pending' : ''}" data-a="openTask" data-id="${esc(t.id)}" style="--stripe:${t.done ? 'transparent' : c.color}">
+    <button class="check${S.justDone === t.id ? ' pop' : ''}" data-a="toggle" data-id="${esc(t.id)}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}" style="border-color:${c.color};background:${t.done ? c.color : 'transparent'}">${t.done ? icon('tick', '#fff', 14, 3) : ''}</button>
+    <div style="flex:1;min-width:0"><div style="font-weight:600;${t.done ? 'text-decoration:line-through;color:var(--mute)' : ''}">${esc(t.title)}</div>
+    <div style="font-size:12.5px;margin-top:2px;color:${n < 0 && !t.done ? 'var(--rust)' : 'var(--mute)'}">${esc(dueLabel(t))} · ${TYPES[t.type] || 'Errand'}${t.recur ? ' · ' + RECUR[t.recur] : ''}${o.noGroup ? '' : gChip(t)}</div></div>
+    ${t.amount ? `<span style="font-weight:700;font-size:13.5px;white-space:nowrap">${esc(t.amount)}</span>` : ''}
+    ${o.who ? `<span class="pill" style="background:${c.soft};color:${c.ink}">${esc(p.name)}</span>` : ''}</div>`;
+}
+function gChip(t) {
+  const g = t.group && G(t.group); if (!g) return '';
+  const c = PAL[Number(g.color) || 0] || PAL[7];
+  return ` · <span style="color:${c.ink};font-weight:600">${esc(g.name)}</span>`;
+}
+function tile(p) {
+  const c = pal(p), op = S.tasks.filter(t => t.who === p.id && !t.done).sort(byDue), nx = op[0];
+  const over = op.filter(t => t.due && dayDiff(t.due) < 0).length;
+  const wk = S.tasks.filter(t => t.who === p.id && t.done && t.doneAt && (Date.now() - new Date(t.doneAt)) < 7 * 864e5).length;
+  const pct = wk + op.length ? Math.round(100 * wk / (wk + op.length)) : 100;
+  return `<button class="tile" data-a="openPerson" data-id="${esc(p.id)}" style="background:${c.soft}" aria-label="${esc(p.name)}: ${op.length} open${over ? ', ' + over + ' overdue' : ''}, ${wk} done this week">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;gap:6px"><span style="font-weight:600;font-size:16px;color:${c.ink};min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span><span class="serif" style="font-size:40px;line-height:1;color:${c.ink}">${op.length}</span></div>
+    <div style="display:flex;flex-direction:column;gap:3px;width:100%"><span style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:${c.ink}">${nx ? 'Next' : 'All clear'}</span>
+    ${nx ? `<span class="clamp" style="font-size:13.5px;line-height:1.3;font-weight:500">${esc(nx.title)}</span><span style="font-size:12px;color:${dayDiff(nx.due) < 0 ? 'var(--rust);font-weight:600' : 'var(--soft)'}">${esc(dueLabel(nx))}</span>` : ''}
+    <span style="display:flex;align-items:center;gap:8px;margin-top:4px"><span class="meter" aria-hidden="true"><i style="width:${pct}%;background:${c.ink}"></i></span><span style="font-size:11px;font-weight:700;color:${c.ink};white-space:nowrap">${over ? over + ' late' : wk + ' done'}</span></span></div></button>`;
+}
+function vHome() {
+  const m = me(), o = openTasks(), due = o.filter(t => t.due && dayDiff(t.due) <= 0), al = newAlerts();
+  const date = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+  const over = o.filter(t => t.due && dayDiff(t.due) < 0).length;
+  const billsWk = o.filter(t => t.type === 'bill' && t.due && dayDiff(t.due) <= 7).reduce((a, t) => a + amtNum(t.amount), 0);
+  return `<div class="page">
+  ${demoNote()}${offBar()}${nowBanner(S.auth.me)}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="min-width:0"><div style="font-size:12.5px;color:var(--mute);margin-bottom:3px">Good ${greet()}, ${esc(m.name)} · ${esc(date)}</div><h1 class="h1">Our house</h1></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none"><button data-a="go" data-s="me" aria-label="Profile">${av(m, 42)}</button></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:-6px"><span style="font-size:13px;color:var(--mute)">${o.length} open across the family</span>${syncPill()}</div>
+  <div class="sum">
+    <button data-a="tab" data-s="upcoming"><b>${due.length}</b><span>Due today</span></button>
+    <button data-a="tab" data-s="upcoming" style="${over ? 'background:#F3DCCD;border-color:#EBC3AC' : ''}"><b style="${over ? 'color:var(--rust)' : ''}">${over}</b><span style="${over ? 'color:var(--rust)' : ''}">Overdue</span></button>
+    <button data-a="go" data-s="money"><b style="font-size:${billsWk >= 100000 ? 18 : 22}px">${billsWk ? '₹' + compactINR(billsWk) : '—'}</b><span>Bills · 7 days</span></button>
+  </div>
+  <button class="card" data-a="go" data-s="assistant" style="display:flex;align-items:center;gap:10px;border-radius:999px;padding:8px 8px 8px 18px"><span style="flex:1;color:var(--mute)">Tell me what needs doing…</span><span class="sq" style="border-radius:50%;background:var(--accent)">${icon('spark', '#fff', 18)}</span></button>
+  ${al.length ? `<button data-a="tab" data-s="alerts" style="display:flex;align-items:center;gap:12px;background:var(--rust);color:#FFF8F0;border-radius:20px;padding:14px 14px 14px 16px;box-shadow:0 10px 22px -12px rgba(142,63,31,.7)"><span class="sq" style="background:rgba(255,248,240,.16)">${icon('bank', '#FFF8F0', 20)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15.5px;font-weight:700">${al.length} alert${al.length > 1 ? 's need' : ' needs'} action</span><span class="clamp" style="font-size:12.5px;line-height:1.35;color:#F3DCCD">${esc(al.slice(0, 2).map(a => a.title).join(' · '))}</span></span><span class="pill" style="background:#FFF8F0;color:var(--rust);padding:7px 12px;font-size:13px">Review</span></button>` : ''}
+  <div class="grid2">${fam().map(tile).join('')}<button class="tile" data-a="go" data-s="addMember" style="border:1.5px dashed var(--line2);align-items:center;justify-content:center"><span class="sq" style="border-radius:50%;background:var(--chip);width:44px;height:44px">${icon('plus', '#4A4239', 18, 2.4)}</span><span style="font-weight:600;font-size:14.5px">Add member</span></button></div>
+  ${groupsSection()}
+  <div class="stack"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span class="serif" style="font-size:19px">Due today</span><span style="font-size:13px;color:var(--mute)">${due.length ? due.length + ' left' : 'All done'}</span></div>
+  ${due.length ? due.map(t => taskRow(t, { who: true })).join('') : emptyState('tick', 'Nothing due today.', o.length ? 'Next up: ' + o[0].title + ' · ' + dueLabel(o[0]).toLowerCase() : 'The whole house is clear.')}</div>
+  </div>${fab()}${tabs('home')}`;
+}
+const lcDue = t => dueLabel(t).replace(/^(Today|Tomorrow|No date|Overdue)/, m => m.toLowerCase());
+function relTime(isoS) {
+  if (!isoS) return '';
+  const d = new Date(isoS); if (isNaN(d)) return '';
+  const k = dayDiff(iso(d));
+  return k === 0 ? fmtTime(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')) : k === -1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+const lastOf = list => list.slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))[0];
+function chatRows() {
+  const rows = [], q = String(S.chatQ || '').toLowerCase().trim();
+  const al = newAlerts();
+  if (al.length) rows.push({ t: '9', q: 'bank alerts gmail ' + al.map(a => a.title + ' ' + a.from).join(' '), html: `<button class="chatrow" data-a="tab" data-s="alerts" data-q="">
+    <span class="sq" style="width:46px;height:46px;border-radius:14px;background:#FDEDE4">${icon('bank', '#9A3412', 22)}</span>
+    <span class="cb"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:15.5px">Bank alerts</span><span style="font-size:12.5px;color:var(--mute)">Gmail</span></span>
+    <span class="clamp" style="font-size:14px;color:var(--soft);line-height:1.35">${esc(al.slice(0, 2).map(a => a.title).join(' · '))}</span>
+    <span style="display:flex;gap:6px;margin-top:2px"><span class="chip" style="background:#FDEDE4;color:#9A3412">${al.length} need${al.length > 1 ? '' : 's'} action</span><span class="chip">Only you see this</span></span></span></button>` });
+  S.groups.filter(gActive).forEach(g => {
+    const ts = S.tasks.filter(t => t.group === g.id), open = ts.filter(t => !t.done), late = open.filter(t => t.due && dayDiff(t.due) < 0).length;
+    const last = lastOf(ts), guests = gPeople(g).filter(p => p.guest).length, c = PAL[Number(g.color) || 0] || PAL[7];
+    const prev = last ? (last.done ? 'Done: ' : esc(P(last.by).name) + ': ') + esc(last.title) : 'No errands yet';
+    rows.push({ t: last ? String(last.updatedAt || last.createdAt) : String(g.updatedAt || ''), q: (g.name + ' ' + ts.map(t => t.title).join(' ') + ' ' + gPeople(g).map(p => p.name).join(' ')).toLowerCase(), html: `<button class="chatrow" data-a="openGroup" data-id="${esc(g.id)}">
+    <span class="sq" style="width:46px;height:46px;border-radius:14px;background:${c.soft}">${icon('fam', c.ink, 22)}</span>
+    <span class="cb"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:15.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</span><span style="font-size:12.5px;color:var(--mute);flex:none">${esc(relTime(last && (last.updatedAt || last.createdAt)))}</span></span>
+    <span class="clamp" style="font-size:14px;color:var(--soft);line-height:1.35">${prev}</span>
+    <span style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap">${late ? `<span class="chip" style="background:#FDEDE4;color:#9A3412">${late} late</span>` : ''}<span class="chip">${open.length} open</span><span class="chip">${esc(gWhen(g).replace(/^.*· /, ''))}</span>${guests ? `<span class="chip">${guests} outside the family</span>` : ''}</span></span></button>` });
+  });
+  fam().forEach(p => {
+    const ts = S.tasks.filter(t => t.who === p.id), open = ts.filter(t => !t.done).sort(byDue), late = open.filter(t => t.due && dayDiff(t.due) < 0).length;
+    const nx = open[0], last = lastOf(ts), c = pal(p), mine = p.id === S.auth.me;
+    const prev = nx ? 'Next: ' + esc(nx.title) + ' · ' + esc(lcDue(nx)) : 'All clear.';
+    rows.push({ t: last ? String(last.updatedAt || last.createdAt) : '', q: (p.name + ' ' + ts.map(t => t.title).join(' ')).toLowerCase(), html: `<button class="chatrow" data-a="openPerson" data-id="${esc(p.id)}">
+    ${av(p, 46)}
+    <span class="cb"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:15.5px">${esc(p.name)}${mine ? ' <span style="color:var(--mute);font-weight:500">(you)</span>' : ''}</span><span style="font-size:12.5px;color:var(--mute)">${esc(relTime(last && (last.updatedAt || last.createdAt)))}</span></span>
+    <span class="clamp" style="font-size:14px;color:var(--soft);line-height:1.35">${prev}</span>
+    <span style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap">${late ? `<span class="chip" style="background:#FDEDE4;color:#9A3412">${late} late</span>` : ''}<span class="chip" style="background:${c.soft};color:${c.ink}">${open.length ? open.length + ' open' : 'All clear'}</span>${p.simple ? '<span class="chip">Simple view</span>' : ''}</span></span></button>` });
+  });
+  return rows.sort((a, b) => String(b.t).localeCompare(String(a.t)))
+    .map(r => r.html.replace('data-q=""', '').replace('class="chatrow"', `class="chatrow" data-q="${esc(r.q)}"${q && !r.q.includes(q) ? ' style="display:none"' : ''}`)).join('');
+}
+function vChats() {
+  const m = me();
+  return `<div class="page" style="padding-bottom:150px;gap:14px">
+  ${demoNote()}${offBar()}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1 class="h1">Chats</h1><span style="display:flex;gap:8px;align-items:center">${syncPill()}<button data-a="go" data-s="me" aria-label="Your profile">${av(m, 38)}</button></span></div>
+  ${nowBanner(S.auth.me)}
+  <label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6E76" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="chatSearch" type="search" aria-label="Search chats and errands" placeholder="Search chats and errands" value="${esc(S.chatQ || '')}" autocomplete="off"></label>
+  <div style="display:flex;flex-direction:column">${chatRows()}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px"><button class="pill" data-a="newGroup" style="background:var(--chip);padding:10px 14px;font-size:13.5px">+ New group</button><button class="pill" data-a="go" data-s="addMember" style="background:var(--chip);padding:10px 14px;font-size:13.5px">+ Family member</button>${S.groups.some(g => !gActive(g)) ? `<button class="pill" data-a="go" data-s="family" style="background:var(--chip);padding:10px 14px;font-size:13.5px">Past groups</button>` : ''}</div>
+  </div>${fab()}${tabs('chats')}`;
+}
+function vPerson() {
+  const p = P(S.personId), c = pal(p), mine = p.id === S.auth.me;
+  const op = S.tasks.filter(t => t.who === p.id && !t.done).sort(byDue);
+  const dn = S.tasks.filter(t => t.who === p.id && t.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).slice(0, 8);
+  const over = op.filter(t => t.due && dayDiff(t.due) < 0), tod = op.filter(t => t.due && dayDiff(t.due) === 0);
+  const soon = op.filter(t => t.due && dayDiff(t.due) > 0), nod = op.filter(t => !t.due);
+  const who = mine ? 'You have' : p.name + ' has';
+  const sum = !op.length ? (mine ? 'You’re all clear.' : p.name + ' is all clear.') + ' Type below to add something.'
+    : who + ' ' + op.length + ' open' + (over.length ? ', ' + over.length + ' late' : '') + '. ' + (tod.length ? 'Today: ' + tod.map(t => t.title).join(', ') + '.' : soon.length ? 'Next: ' + soon[0].title + ', ' + lcDue(soon[0]) + '.' : '') + (nod.length ? ' ' + nod.length + ' without a date.' : '');
+  const sec = (l, a, st) => a.length ? `<span class="lbl" style="padding:6px 4px 0;${st || ''}">${l}</span>${a.map(t => taskRow(t, { noGroup: false })).join('')}` : '';
+  const log = (S.log[p.id] || []).map(x => x.me ? `<div class="me-b">${esc(x.me)}</div>` : `<div class="bub">${esc(x.bot)}</div>`).join('');
+  return `<div style="position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px">
+    <button class="back" data-a="back" aria-label="Back">${icon('back', '#17181C', 18, 2.4)}</button>${av(p, 38)}
+    <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:16px">${esc(p.name)}${mine ? ' (you)' : ''}</div><div style="font-size:12.5px;color:var(--mute)">${op.length ? op.length + ' open' : 'All clear'}${p.rel ? ' · ' + esc(p.rel) : ''}</div></div>
+    <button class="back" data-a="newTask" data-who="${esc(p.id)}" aria-label="New errand with details for ${esc(p.name)}">${icon('plus', '#17181C', 18, 2.4)}</button></div>
+  <div class="page" style="padding-top:14px;padding-bottom:110px;gap:10px">
+    ${offBar()}
+    <div class="bub">${esc(sum)}</div>
+    ${sec('Late', over, 'color:var(--rust)')}${sec('Today', tod)}${sec('Coming up', soon)}${sec('No date yet', nod)}
+    ${dn.length ? `<details><summary style="font-size:13px;color:var(--ok);font-weight:600;padding:4px;cursor:pointer">Done recently · ${dn.length}</summary><div class="stack" style="margin-top:8px">${dn.map(t => taskRow(t)).join('')}</div></details>` : ''}
+    ${log ? `<div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">${log}</div>` : ''}
+  </div>
+  <form data-f="threadAdd" data-who="${esc(p.id)}" class="composer">
+    <input name="text" aria-label="Add an errand for ${esc(p.name)}" placeholder="${mine ? 'Add for yourself' : 'Add for ' + esc(p.name)}, e.g. pay gas bill Friday" autocomplete="off" enterkeyhint="send">
+    <button type="submit" class="sq" style="width:46px;height:46px;border-radius:50%;background:var(--ink)" aria-label="Add">${icon('send', '#fff', 18, 2.4)}</button>
+  </form>`;
+}
+function vPersonOld() {
+  const p = P(S.personId), c = pal(p);
+  const op = S.tasks.filter(t => t.who === p.id && !t.done).sort(byDue);
+  const dn = S.tasks.filter(t => t.who === p.id && t.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).slice(0, 8);
+  return `<div style="background:${c.soft};padding:calc(14px + env(safe-area-inset-top)) 18px 20px;display:flex;flex-direction:column;gap:14px">
+    <button class="back" data-a="back" style="background:rgba(255,253,248,.75);border:0" aria-label="Back">${icon('back', '#2A251F', 18, 2.2)}</button>
+    <div style="display:flex;align-items:center;gap:14px">${av(p, 60, '#FFFDF8')}<div><div class="h1" style="color:${c.ink}">${esc(p.name)}</div><div style="color:var(--soft);font-size:14px;margin-top:2px">${op.length ? op.length + ' open' : 'All clear'}${p.rel ? ' · ' + esc(p.rel) : ''}</div></div></div>
+    <form data-f="quickAdd" data-who="${esc(p.id)}" class="inline-add" style="border:0"><input name="title" placeholder="Give ${esc(p.name)} something to do" autocomplete="off" enterkeyhint="done"><button type="submit" class="sq" style="background:${c.ink}" aria-label="Add">${icon('plus', '#fff', 18, 2.4)}</button></form>
+  </div>
+  <div class="page" style="padding-top:16px">
+    ${op.length ? op.map(t => taskRow(t)).join('') : emptyState('tick', p.name + ' is all clear.', 'Type above to give them something.')}
+    <button class="btn ghost" data-a="newTask" data-who="${esc(p.id)}">${icon('plus', '#2A251F', 18)}Errand with a date, amount or repeat</button>
+    ${dn.length ? `<span class="lbl" style="padding:8px 4px 0">Done recently</span>${dn.map(t => taskRow(t)).join('')}` : ''}
+  </div>`;
+}
+function vTask() {
+  const t = S.screen === 'task' ? S.tasks.find(x => x.id === S.taskId) : null;
+  if (S.screen === 'task' && !t) return `<div class="page">${hdr('Errand')}<div class="empty">This errand was removed.</div></div>`;
+  const v = t || { title: '', who: S.newWho || S.auth.me, due: '', time: '', type: 'errand', amount: '', recur: '', remind: '', notes: '', group: S.newGroup || '' };
+  const vg = G(v.group);
+  const gl = isGuest() ? S.groups : S.groups.filter(g => gActive(g) || g.id === v.group);
+  const whoList = vg ? gPeople(vg) : fam();
+  return `<form data-f="task" data-id="${t ? esc(t.id) : ''}" class="page">
+  ${hdr(t ? esc(TYPES[t.type] || 'Errand') : 'New errand', t ? 'Added by ' + esc(P(t.by).name) + (t.done ? ' · Done' : '') : '')}
+  <label class="f"><span class="lbl">What</span><input class="field" name="title" required value="${esc(v.title)}" placeholder="e.g. Pick up dry cleaning" autocomplete="off"></label>
+  ${gl.length ? `<label class="f"><span class="lbl">Group</span><select class="field" name="group" data-c="taskGroup">${isGuest() ? '' : `<option value=""${!v.group ? ' selected' : ''}>Family only</option>`}${gl.map(g => `<option value="${esc(g.id)}"${g.id === v.group ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>` : ''}
+  <label class="f"><span class="lbl">Who</span><select class="field" name="who">${peopleOpts(whoList.some(p => p.id === v.who) ? v.who : (whoList[0] || {}).id, whoList)}</select></label>
+  <div class="grid2"><label class="f"><span class="lbl">Date</span><input class="field" type="date" name="due" value="${esc(v.due)}"></label><label class="f"><span class="lbl">Time</span><input class="field" type="time" name="time" value="${esc(v.time)}"></label></div>
+  <div class="grid2"><label class="f"><span class="lbl">Type</span><select class="field" name="type">${opts(TYPES, v.type || 'errand')}</select></label><label class="f"><span class="lbl">Amount</span><input class="field" name="amount" inputmode="decimal" value="${esc(v.amount)}" placeholder="₹"></label></div>
+  <div class="grid2"><label class="f"><span class="lbl">Repeats</span><select class="field" name="recur">${opts(RECUR, v.recur || '')}</select></label><label class="f"><span class="lbl">Reminder</span><select class="field" name="remind">${opts(REMIND, v.remind || '')}</select></label></div>
+  <div class="sub" style="margin-top:-8px">Errands with a date go on the person’s Google Calendar and alert their phone. No time set means 9 am.${t && t.due ? ` <a href="${esc(gcalUrl(t))}" target="_blank" rel="noopener">Add to my own calendar</a>` : ''}</div>
+  <label class="f"><span class="lbl">Notes</span><textarea class="field" name="notes" rows="3" placeholder="Anything they should know">${esc(v.notes)}</textarea></label>
+  ${t ? `<button type="button" class="btn primary" data-a="toggle" data-id="${esc(t.id)}">${icon('tick', '#fff', 18, 2.6)}${t.done ? 'Mark not done' : 'Mark done'}</button>` : ''}
+  <button class="btn dark" type="submit">${t ? 'Save changes' : 'Add errand'}</button>
+  ${t && (!isGuest() || t.by === S.auth.me) ? `<button type="button" class="btn" data-a="delTask" data-id="${esc(t.id)}" style="color:var(--rust)">Delete errand</button>` : ''}
+  </form>`;
+}
+function vLists() {
+  const items = S.lists.filter(x => x.list === S.list).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+  const done = items.filter(x => x.done).length;
+  return `<div class="page">${offBar()}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="h1">Lists</h1>${syncPill()}</div>
+  <div class="seg">${LISTS.map(([k, n]) => `<button class="${S.list === k ? 'on' : ''}" data-a="listTab" data-id="${k}">${n} · ${S.lists.filter(x => x.list === k && !x.done).length}</button>`).join('')}</div>
+  <form data-f="listAdd" class="inline-add"><input name="text" placeholder="Add items, separated by commas" autocomplete="off" enterkeyhint="done"><button type="submit" class="sq" style="background:var(--ink)" aria-label="Add">${icon('plus', '#fff', 18, 2.4)}</button></form>
+  ${items.length ? `<div class="card" style="padding:4px 0">${items.map(x => { const c = pal(P(x.by)); return `<button class="row" data-a="toggleItem" data-id="${esc(x.id)}" style="width:100%;${x.done ? 'opacity:.5' : ''}"><span style="width:24px;height:24px;border-radius:7px;border:2px solid ${x.done ? 'var(--ok)' : 'var(--line2)'};background:${x.done ? 'var(--ok)' : 'transparent'};display:grid;place-items:center;flex:none">${x.done ? icon('tick', '#fff', 13, 3.5) : ''}</span><span style="flex:1;font-size:15.5px;${x.done ? 'text-decoration:line-through' : ''}">${esc(x.text)}</span><span style="width:26px;height:26px;border-radius:50%;background:${c.soft};color:${c.ink};display:grid;place-items:center;font-size:11px;font-weight:700;flex:none">${esc(P(x.by).name[0])}</span></button>`; }).join('')}</div>` : emptyState('list', 'This list is empty.', 'Add a few things, separated by commas.')}
+  ${done ? `<button class="btn" data-a="clearChecked" style="color:var(--mute)">Clear ${done} checked</button>` : ''}
+  <div style="font-size:12.5px;color:var(--mute);padding:0 4px">The initial shows who added each item. Anyone at the shop can tick items off.</div>
+  </div>${tabs('lists')}`;
+}
+function vUpcoming() {
+  const o = openTasks(), over = o.filter(t => t.due && dayDiff(t.due) < 0), rest = o.filter(t => !(t.due && dayDiff(t.due) < 0));
+  const bills = rest.filter(t => t.type === 'bill'), appts = rest.filter(t => t.type === 'appt');
+  const week = rest.filter(t => t.type !== 'bill' && t.type !== 'appt' && t.due && dayDiff(t.due) >= 1 && dayDiff(t.due) <= 7);
+  const sum = o.filter(t => t.type === 'bill').reduce((a, t) => a + amtNum(t.amount), 0);
+  const sec = (title, arr) => arr.length ? `<div class="stack"><span class="lbl" style="padding:4px 4px 0">${title}</span>${arr.map(t => taskRow(t, { who: true })).join('')}</div>` : '';
+  return `<div class="page">${offBar()}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="h1">Coming up</h1>${syncPill()}</div>
+  ${sum ? `<button class="card" data-a="go" data-s="money" style="display:flex;align-items:center;gap:12px;padding:14px 16px"><span class="sq" style="background:#F5E3BC">${icon('rupee', '#7A4F08', 20)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:700;font-size:16px">${inr(sum)} in open bills</span><span style="font-size:12.5px;color:var(--mute)">By month and by person</span></span>${icon('chev', '#8C8273', 18)}</button>` : ''}
+  ${sec('Overdue', over)}${sec('Bills', bills)}${sec('Appointments', appts)}${sec('Next 7 days', week)}
+  ${!over.length && !bills.length && !appts.length && !week.length ? emptyState('cal', 'Nothing scheduled for the next week.', 'Errands with a date show up here.') : ''}
+  </div>${fab()}${tabs('upcoming')}`;
+}
+function inviteText(g) { return 'You’re invited to join “' + g.name + '” on FamilyAssist. You’ll see only this group’s errands. Open: ' + inviteUrl(g); }
+function groupCard(g) {
+  const c = PAL[Number(g.color) || 0] || PAL[7], open = S.tasks.filter(t => t.group === g.id && !t.done), late = open.filter(t => t.due && dayDiff(t.due) < 0).length;
+  const ppl = gPeople(g), guests = ppl.filter(p => p.guest).length, pr = gProgress(g);
+  return `<button class="card" data-a="openGroup" data-id="${esc(g.id)}" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-left:6px solid ${c.color}">
+    <span style="display:flex;justify-content:space-between;gap:10px;width:100%;align-items:flex-start"><span style="min-width:0"><span style="display:block;font-weight:700;font-size:16px">${esc(g.name)}</span><span style="font-size:12.5px;color:var(--mute)">${esc(gWhen(g))}</span></span>
+    <span style="text-align:right;flex:none"><span class="serif" style="font-size:26px;line-height:1;color:${c.ink}">${open.length}</span><span style="display:block;font-size:11px;font-weight:700;color:${late ? 'var(--rust)' : 'var(--mute)'}">${late ? late + ' late' : 'open'}</span></span></span>
+    ${pr !== null ? `<span class="meter" aria-hidden="true"><i style="width:${pr}%;background:${c.color}"></i></span>` : ''}
+    <span style="display:flex;align-items:center;gap:8px;width:100%"><span style="display:flex">${ppl.slice(0, 5).map((p, i) => `<span style="margin-left:${i ? -8 : 0}px;border:2px solid var(--card);border-radius:50%">${av(p, 26)}</span>`).join('')}</span>
+    <span style="font-size:12.5px;color:var(--mute)">${ppl.length} ${ppl.length === 1 ? 'person' : 'people'}${guests ? ' · ' + guests + ' outside the family' : ''}</span></span>
+  </button>`;
+}
+function groupsSection() {
+  const act = S.groups.filter(gActive), past = S.groups.filter(g => !gActive(g));
+  return `<div class="stack"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span class="serif" style="font-size:19px">Groups</span><button data-a="newGroup" style="font-size:13.5px;font-weight:600;color:var(--accent);padding:6px 0">+ New group</button></div>
+  ${act.length ? act.map(groupCard).join('') : `<button class="empty2" data-a="newGroup" style="width:100%">${icon('fam', '#6E655A', 22)}<span style="font-weight:600;color:var(--soft)">Projects with people outside the family</span><span style="font-size:13px">A renovation with the contractor, a wedding with cousins, college applications with a counsellor. They see only that group.</span></button>`}
+  ${past.length ? `<details><summary style="font-size:13px;color:var(--mute);padding:4px;cursor:pointer">Past groups · ${past.length}</summary><div class="stack" style="margin-top:8px">${past.map(groupCard).join('')}</div></details>` : ''}</div>`;
+}
+function vGroup() {
+  const g = G(S.groupId);
+  if (!g) return `<div class="page">${hdr('Group')}${emptyState('fam', 'This group isn’t available.', isGuest() ? 'It may have ended or you were removed.' : '')}</div>`;
+  const c = PAL[Number(g.color) || 0] || PAL[7], live = gActive(g), guest = isGuest(), ppl = gPeople(g);
+  const open = S.tasks.filter(t => t.group === g.id && !t.done).sort(byDue);
+  const done = S.tasks.filter(t => t.group === g.id && t.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).slice(0, 6);
+  const pr = gProgress(g), canBack = !guest || S.groups.length > 1;
+  const url = !guest && g.code ? inviteUrl(g) : '';
+  const firstGuest = ppl.find(p => p.guest);
+  return `<div style="background:${c.soft};padding:calc(14px + env(safe-area-inset-top)) 18px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">${canBack ? `<button class="back" data-a="back" style="background:rgba(255,253,248,.75);border:0" aria-label="Back">${icon('back', '#2A251F', 18, 2.2)}</button>` : `<span style="font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${c.ink}">FamilyAssist</span>`}
+      <span style="display:flex;gap:8px;align-items:center">${syncPill()}${guest ? `<button data-a="go" data-s="me" aria-label="Your profile">${av(me(), 38, '#FFFDF8')}</button>` : live ? `<button class="pill" data-a="editGroup" data-id="${esc(g.id)}" style="background:rgba(255,253,248,.75);padding:8px 12px;font-size:13px">Edit</button>` : ''}</span></div>
+    <div><div class="h1" style="color:${c.ink}">${esc(g.name)}</div><div style="color:var(--soft);font-size:14px;margin-top:4px">${esc(gWhen(g))} · ${open.length ? open.length + ' open' : 'all clear'}</div>
+    ${pr !== null ? `<div class="meter" style="margin-top:10px;background:rgba(42,37,31,.12)" role="img" aria-label="${pr}% of the time used"><i style="width:${pr}%;background:${c.ink}"></i></div>` : ''}</div>
+    ${live ? `<form data-f="groupAdd" data-group="${esc(g.id)}" class="inline-add" style="border:0;flex-wrap:wrap;padding:6px 6px 6px 14px"><input name="title" aria-label="New errand for this group" placeholder="Add an errand" autocomplete="off" enterkeyhint="done" style="flex:1 1 150px"><select name="who" aria-label="Who" style="border:0;background:var(--chip);border-radius:10px;padding:8px;font-size:14px;max-width:130px">${peopleOpts(S.auth.me, ppl)}</select><button type="submit" class="sq" style="background:${c.ink}" aria-label="Add">${icon('plus', '#fff', 18, 2.4)}</button></form>` : ''}
+  </div>
+  <div class="page" style="padding-top:16px">
+    ${offBar()}${S.demo && guest ? `<div style="font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:12px;padding:9px 12px;display:flex;gap:8px;align-items:center"><span style="flex:1">Demo · this is what ${esc(me().name)} sees</span><button data-a="backToFamily" style="font-weight:600;color:var(--accent)">Back to family</button></div>` : ''}
+    ${!live ? `<div class="offbar" style="background:var(--chip);color:var(--soft)"><span style="flex:1">This group has ended.${guest ? '' : ' Guests can’t open it any more.'}</span>${guest ? '' : `<button class="pill" data-a="reopenGroup" data-id="${esc(g.id)}" style="background:var(--card)">Reopen</button>`}</div>` : ''}
+    ${open.length ? open.map(t => taskRow(t, { who: true, noGroup: true })).join('') : emptyState('tick', 'Nothing open in this group.', live ? 'Add an errand above and pick who it’s for.' : '')}
+    ${live ? `<button class="btn ghost" data-a="newTask" data-group="${esc(g.id)}">${icon('plus', '#2A251F', 18)}Errand with a date, amount or repeat</button>` : ''}
+    <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><span class="lbl">Who’s in it · ${ppl.length}</span>
+      ${ppl.map(p => `<div style="display:flex;align-items:center;gap:12px">${av(p, 36)}<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(p.name)}${p.id === S.auth.me ? ' (you)' : ''}</span><span style="font-size:12.5px;color:var(--mute)">${p.guest ? 'Outside the family' + (p.note ? ' · ' + esc(p.note) : '') : 'Family'}</span></span>
+        ${!guest && p.id !== S.auth.me && live ? `<button data-a="removeMember" data-group="${esc(g.id)}" data-id="${esc(p.id)}" style="font-size:13px;font-weight:600;color:var(--rust);padding:8px 4px">Remove</button>` : ''}
+        ${guest && p.id === S.auth.me ? `<button data-a="leaveGroup" data-id="${esc(g.id)}" style="font-size:13px;font-weight:600;color:var(--rust);padding:8px 4px">Leave</button>` : ''}</div>`).join('')}
+    </div>
+    ${!guest && live && url ? `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;background:#FBF3E2;border-color:#EADBBF"><span class="lbl" style="color:#7A4F08">Invite someone outside the family</span>
+      <div style="font-size:13.5px;line-height:1.5;color:var(--soft)">Anyone with this link can join <b>this group only</b>. They’ll see its errands and the first names of who’s in it. They won’t see family errands, lists, bills, alerts or anyone’s phone or email.</div>
+      <code class="url">${esc(url)}</code>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="copyInvite" data-id="${esc(g.id)}" style="width:auto;flex:1;padding:12px 14px;font-size:14px">Copy link</button>
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent(inviteText(g))}" target="_blank" rel="noopener" style="width:auto;flex:1;padding:12px 14px;font-size:14px;background:#DCE8D6;color:#2F5232;text-decoration:none">WhatsApp</a>
+      ${navigator.share ? `<button class="btn ghost" data-a="shareInvite" data-id="${esc(g.id)}" style="width:auto;flex:1;padding:12px 14px;font-size:14px">Share…</button>` : ''}</div>
+      <button data-a="newCode" data-id="${esc(g.id)}" style="font-size:13px;color:var(--mute);text-align:left;padding:4px 0">Make a new link (the old one stops working)</button></div>` : ''}
+    ${S.demo && !guest && firstGuest && live ? `<button class="btn ghost" data-a="previewGuest" data-id="${esc(firstGuest.id)}" data-group="${esc(g.id)}">See what ${esc(firstGuest.name)} sees</button>` : ''}
+    ${done.length ? `<span class="lbl" style="padding:8px 4px 0">Done recently</span>${done.map(t => taskRow(t, { who: true, noGroup: true })).join('')}` : ''}
+    ${!guest && live ? `<button class="btn" data-a="endGroup" data-id="${esc(g.id)}" style="color:var(--rust)">End this group</button>` : ''}
+  </div>`;
+}
+function vGroupForm() {
+  const g = S.editGroupId ? G(S.editGroupId) : null;
+  const v = g || { name: '', kind: 'timebound', start: today(), end: addDays(today(), 30), color: 5, members: fam().map(p => p.id).join(',') };
+  const mem = gMembers(v);
+  return `<form data-f="groupForm" data-id="${g ? esc(g.id) : ''}" class="page">
+  ${hdr(g ? 'Edit group' : 'New group', g ? '' : 'A project that can include people outside the family')}
+  <label class="f"><span class="lbl">Name</span><input class="field" name="name" required value="${esc(v.name)}" placeholder="e.g. Kitchen renovation" autocomplete="off"></label>
+  <div class="f" style="display:flex;flex-direction:column;gap:6px"><span class="lbl">How long</span>
+    <div class="seg" role="radiogroup">${[['timebound', 'Has an end date'], ['ongoing', 'Ongoing']].map(([k, l]) => `<label style="flex:1;position:relative"><input type="radio" name="kind" value="${k}" ${v.kind === k || (k === 'ongoing' && v.kind !== 'timebound') ? 'checked' : ''} style="position:absolute;opacity:0;inset:0;margin:0"><span class="kb">${l}</span></label>`).join('')}</div></div>
+  <div class="grid2"><label class="f"><span class="lbl">Starts</span><input class="field" type="date" name="start" value="${esc(v.start)}"></label><label class="f tb"><span class="lbl">Ends</span><input class="field" type="date" name="end" value="${esc(v.end)}"></label></div>
+  <div class="sub tb" style="margin-top:-8px">On the end date, guests lose access automatically. Family keeps it under Past groups.</div>
+  <div class="f" style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Colour</span><div style="display:flex;gap:12px;flex-wrap:wrap">${PAL.map((c, i) => `<label style="position:relative;cursor:pointer"><input type="radio" name="color" value="${i}" ${i === Number(v.color) ? 'checked' : ''} aria-label="Colour ${i + 1}" style="position:absolute;opacity:0;inset:0;margin:0"><span class="sw" style="display:block;width:36px;height:36px;border-radius:50%;background:${c.color}"></span></label>`).join('')}</div></div>
+  <div class="f" style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Family in this group</span>
+    <div class="card" style="padding:4px 0">${fam().map(p => `<label class="row" style="cursor:pointer">${av(p, 32)}<span style="flex:1;font-weight:600">${esc(p.name)}</span><input type="checkbox" name="fam" value="${esc(p.id)}" ${mem.includes(p.id) || p.id === S.auth.me ? 'checked' : ''} ${p.id === S.auth.me ? 'disabled' : ''} style="width:22px;height:22px;accent-color:#3E6640"></label>`).join('')}</div>
+    <div class="sub" style="margin-top:0">Everyone in the family can still open every group. This sets who errands can be assigned to. You’ll get an invite link for outsiders after saving.</div></div>
+  <button class="btn primary" type="submit">${g ? 'Save' : 'Create group'}</button>
+  </form><style>input[name=color]:checked+.sw{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+  .kb{display:block;padding:10px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mute);text-align:center;cursor:pointer}
+  input[name=kind]:checked+.kb{background:var(--card);color:var(--ink)}input[name=kind]:focus-visible+.kb{outline:2px solid var(--ink)}
+  form:has(input[name=kind][value=ongoing]:checked) .tb{display:none}</style>`;
+}
+function vJoin() {
+  const iv = S.invite || {}, g = iv.group || {}, c = PAL[Number(g.color) || 0] || PAL[7];
+  const f = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  return `<form data-f="join" class="page" style="min-height:90vh;justify-content:center;gap:18px">
+  <div class="card" style="background:${c.soft};border:0;padding:22px;display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:13px;font-weight:600;color:${c.ink}">${esc(iv.by || 'Someone')} invited you to</span>
+    <span class="h1" style="color:${c.ink}">${esc(g.name || 'a group')}</span>
+    <span style="font-size:14px;color:var(--soft)">${g.kind === 'timebound' && g.end ? 'Runs until ' + esc(f(g.end)) : 'Ongoing'} · ${Number(iv.members) || 0} people so far</span></div>
+  <div style="font-size:14px;line-height:1.5;color:var(--soft)">You’ll see only this group’s errands and who’s in it. Nothing else from the family.</div>
+  <label class="f"><span class="lbl">Your name</span><input class="field" name="name" required autocomplete="name" placeholder="e.g. Ravi Kumar"></label>
+  <label class="f"><span class="lbl">Your role · optional</span><input class="field" name="note" autocomplete="organization-title" placeholder="e.g. Contractor, Wedding planner"></label>
+  <label class="f"><span class="lbl">Email · optional, for a daily summary</span><input class="field" name="email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+  <label class="f"><span class="lbl">Phone · optional, only the family sees it</span><input class="field" name="phone" type="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx"></label>
+  <button class="btn primary" type="submit">Join group</button>
+  <div class="sub" style="text-align:center;margin:0">Anyone on this phone who opens the app will be signed in as you.</div></form>`;
+}
+function vExpired() {
+  return `<div class="page" style="min-height:85vh;justify-content:center;text-align:center;gap:14px">
+  <span class="sq" style="border-radius:50%;background:var(--chip);width:64px;height:64px;margin:0 auto">${icon('fam', '#6E655A', 28)}</span>
+  <h1 class="h1">This invite isn’t active</h1><div class="sub" style="margin:0">${esc(S.inviteErr || 'The group may have ended, or the link was replaced.')} Ask the person who invited you to send a new link.</div>
+  ${S.demo ? `<button class="btn dark" data-a="backToFamily">Back to the demo</button>` : `<button class="btn ghost" data-a="go" data-s="login">I’m family · enter the PIN</button>`}</div>`;
+}
+function vGuestHome() {
+  const live = S.groups.filter(gActive);
+  if (live.length === 1) { S.groupId = live[0].id; return vGroup(); }
+  if (S.groupId && live.some(g => g.id === S.groupId) && S.screen === 'group') return vGroup();
+  return `<div class="page">${offBar()}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:12.5px;color:var(--mute)">Hi ${esc(me().name)}</div><h1 class="h1">Your groups</h1></div><button data-a="go" data-s="me" aria-label="Your profile">${av(me(), 42)}</button></div>
+  ${S.demo ? `<div style="font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:12px;padding:9px 12px;display:flex;gap:8px;align-items:center"><span style="flex:1">Demo · this is what ${esc(me().name)} sees</span><button data-a="backToFamily" style="font-weight:600;color:var(--accent)">Back to family</button></div>` : ''}
+  ${live.length ? live.map(groupCard).join('') : emptyState('fam', 'Your groups have ended.', 'Ask whoever invited you for a new link if there’s more to do.')}
+  </div>`;
+}
+function vGuestMe() {
+  const m = me();
+  return `<form data-f="guestMe" class="page">${hdr('You', 'Outside the family')}
+  <label class="f"><span class="lbl">Name</span><input class="field" name="name" value="${esc(m.name)}" autocomplete="name"></label>
+  <label class="f"><span class="lbl">Role</span><input class="field" name="note" value="${esc(m.note || '')}" placeholder="e.g. Contractor"></label>
+  <label class="f"><span class="lbl">Email · for a daily summary</span><input class="field" name="email" type="email" value="${esc(m.email || '')}" autocomplete="email"></label>
+  <label class="f"><span class="lbl">Phone</span><input class="field" name="phone" type="tel" value="${esc(m.phone || '')}" autocomplete="tel"></label>
+  <button class="btn dark" type="submit">Save</button>
+  <div class="card" style="padding:14px 16px;font-size:13.5px;line-height:1.5;color:var(--soft)">You can see ${S.groups.length === 1 ? 'one group' : S.groups.length + ' groups'}: ${S.groups.map(g => '<b>' + esc(g.name) + '</b>').join(', ')}. Nothing else from the family is shared with you.</div>
+  ${S.demo ? `<button type="button" class="btn ghost" data-a="backToFamily">Back to family view (demo)</button>` : ''}
+  <button type="button" class="btn" data-a="signOut" style="color:var(--rust)">Sign out on this phone</button>
+  </form>`;
+}
+function briefing(mine, over, tod, open) {
+  const nm = me().name, b = [];
+  b.push('Good ' + greet() + ', ' + nm + '.');
+  const left = tod.length;
+  b.push(left ? (mine ? 'You have ' : 'The family has ') + left + ' thing' + (left > 1 ? 's' : '') + ' left today.' : (mine ? 'Nothing left for you today.' : 'Nothing left for anyone today.'));
+  if (over.length) b.push(over.length + ' ' + (over.length > 1 ? 'are' : 'is') + ' overdue, starting with ' + over[0].title + '.');
+  const bill = open.filter(t => t.type === 'bill' && t.due && dayDiff(t.due) >= 1 && dayDiff(t.due) <= 3).sort(byDue)[0];
+  if (bill) b.push('Coming up: ' + bill.title + (bill.amount ? ', ' + bill.amount : '') + ', ' + lcDue(bill) + '.');
+  return b.join(' ');
+}
+const todayCount = () => S.tasks.filter(t => !t.done && t.who === S.auth.me && t.due && dayDiff(t.due) <= 0).length;
+function vToday() {
+  const mine = S.todayScope !== 'all';
+  const base = S.tasks.filter(t => !mine || t.who === S.auth.me);
+  const open = base.filter(t => !t.done);
+  const over = open.filter(t => t.due && dayDiff(t.due) < 0).sort(byDue);
+  const tod = open.filter(t => t.due && dayDiff(t.due) === 0);
+  const timed = tod.filter(t => t.time).sort((a, b) => a.time.localeCompare(b.time));
+  const anytime = tod.filter(t => !t.time);
+  const doneToday = base.filter(t => t.done && t.doneAt && iso(new Date(t.doneAt)) === today());
+  const tmrw = open.filter(t => t.due && dayDiff(t.due) === 1).length;
+  const nm = hmMin(nowHM());
+  const bell = t => remindsOn(t) ? `<span title="Reminder on" style="display:inline-flex;vertical-align:-3px">${icon('bell', '#6E655A', 14)}</span>` : `<span title="No reminder" style="display:inline-flex;vertical-align:-3px">${icon('bellOff', '#A59B8C', 14)}</span>`;
+  let marked = false;
+  const nowLine = () => `<div style="display:flex;align-items:center;gap:8px;padding:2px 0" aria-label="Now"><span style="width:52px;text-align:right;font-size:12px;font-weight:700;color:var(--accent)">${esc(fmtTime(nowHM()))}</span><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none"></span><span style="flex:1;height:2px;background:var(--accent);border-radius:1px"></span></div>`;
+  const line = timed.map(t => {
+    let pre = '';
+    if (!marked && hmMin(t.time) > nm) { marked = true; pre = nowLine(); }
+    const past = hmMin(t.time) < nm - 1;
+    return pre + `<div style="display:flex;gap:8px;align-items:stretch"><div style="width:52px;flex:none;text-align:right;padding-top:15px;display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span style="font-size:13px;font-weight:700;color:${past ? 'var(--rust)' : 'var(--ink)'}">${esc(fmtTime(t.time))}</span>${bell(t)}</div><div style="flex:1;min-width:0">${taskRow(t, { who: !mine })}</div></div>`;
+  }).join('') + (timed.length && !marked ? nowLine() : '');
+  const sec = (title, inner, extra) => inner ? `<div class="stack"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 0"><span class="lbl" style="${extra || ''}">${title}</span></div>${inner}</div>` : '';
+  const date = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const nothing = !over.length && !tod.length;
+  return `<div class="page">${demoNote()}${offBar()}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12.5px;color:var(--mute)">${esc(date)}</div><h1 class="h1">Today</h1></div>${syncPill()}</div>
+  <div class="seg"><button class="${mine ? 'on' : ''}" data-a="todayScope" data-s="mine">Mine</button><button class="${mine ? '' : 'on'}" data-a="todayScope" data-s="all">Everyone</button></div>
+  <div class="bub">${esc(briefing(mine, over, tod, open))}</div>
+  ${nowBanner(S.auth.me)}
+  ${sec('Overdue · ' + over.length, over.map(t => taskRow(t, { who: !mine })).join(''), 'color:var(--rust)')}
+  ${timed.length ? sec('Schedule', `<div class="stack" style="gap:8px">${line}</div>`) : ''}
+  ${sec('Any time today', anytime.map(t => `<div style="display:flex;gap:8px"><div style="width:52px;flex:none;text-align:right;padding-top:15px">${bell(t)}</div><div style="flex:1;min-width:0">${taskRow(t, { who: !mine })}</div></div>`).join(''))}
+  ${nothing ? emptyState('tick', mine ? 'Nothing on your plate today.' : 'Nothing due for anyone today.', tmrw ? tmrw + ' thing' + (tmrw > 1 ? 's' : '') + ' tomorrow.' : 'Enjoy the day.') : ''}
+  ${doneToday.length ? `<details><summary style="font-size:13px;color:var(--ok);font-weight:600;padding:4px;cursor:pointer">Done today · ${doneToday.length}</summary><div class="stack" style="margin-top:8px">${doneToday.map(t => taskRow(t, { who: !mine })).join('')}</div></details>` : ''}
+  ${!nothing && tmrw ? `<button data-a="tab" data-s="upcoming" style="font-size:13px;color:var(--mute);padding:6px 4px;text-align:left">Tomorrow: ${tmrw} thing${tmrw > 1 ? 's' : ''} →</button>` : ''}
+  <div style="font-size:12.5px;color:var(--mute);padding:0 4px;line-height:1.45">${icon('bell', '#6E655A', 13)} Reminders go to Google Calendar for anyone with an email in their profile, and pop up here while the app is open.</div>
+  </div>${fab()}${tabs('today')}`;
+}
+/* ---------- chat ---------- */
+function pc(m) { try { const c = JSON.parse(m && m.cards || '{}'); return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } }
+const myThread = () => S.messages.filter(m => m.thread === S.auth.me).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+const tcard = (t, verb) => ({ kind: 'task', verb, id: t.id, title: t.title, who: t.who, due: t.due, time: t.time, recur: t.recur, group: t.group || '', amount: t.amount || '' });
+function botSay(text, c) { put('Messages', { id: uid(), thread: S.auth.me, from: 'bot', text, cards: JSON.stringify(c || {}), createdAt: nowISO(), undone: false }); }
+async function sendSay(text) {
+  text = String(text || '').trim(); if (!text || S.thinking) return;
+  if (!(S.hasClaude && !S.demo)) { localChat(text); return; }
+  const id = uid();
+  S.messages.push({ id, thread: S.auth.me, from: S.auth.me, text, cards: '', createdAt: nowISO(), undone: false });
+  S.thinking = true; render(); scrollBottom();
+  let r;
+  try { r = await call({ action: 'chat', text, id }); } catch (e) { r = { error: 'Couldn’t reach FamilyAssist. Check your connection and try again.' }; }
+  S.thinking = false;
+  if (r && r.nokey) { S.hasClaude = false; S.messages = S.messages.filter(m => m.id !== id); localChat(text); return; }
+  (r.messages || []).forEach(m => { const i = S.messages.findIndex(x => x.id === m.id); if (i >= 0) S.messages[i] = m; else S.messages.push(m); });
+  if (r.error) toast(r.error);
+  await refresh();
+  render(); scrollBottom();
+}
+// Works without a Claude key (and in the demo): understands adding errands and list items, "X done", "move X to Friday" and "what's due".
+function localChat(text) {
+  const meId = S.auth.me, low = text.toLowerCase().trim().replace(/[.!]+$/, '');
+  put('Messages', { id: uid(), thread: meId, from: meId, text, cards: '', createdAt: nowISO(), undone: false });
+  const open = S.tasks.filter(t => !t.done);
+  const find = q => { q = q.toLowerCase().replace(/^(the|my|our)\s+/, '').trim(); const ws = q.split(/\s+/).filter(w => w.length > 2);
+    return open.find(t => t.title.toLowerCase() === q) || open.find(t => t.title.toLowerCase().includes(q)) || (ws.length ? open.find(t => ws.every(w => t.title.toLowerCase().includes(w))) : null); };
+  const cards = [], undo = []; let reply = '', sug = [];
+  let m;
+  if (/\?$/.test(low) || /^(what|when|who|which|how|show|list)\b/.test(low)) {
+    const mine = !/\b(everyone|family|all)\b/.test(low);
+    const span = /\btoday\b/.test(low) ? 0 : /\btomorrow\b/.test(low) ? 1 : 7;
+    const due = open.filter(t => (!mine || t.who === meId) && t.due && dayDiff(t.due) <= span).sort(byDue);
+    reply = due.length ? (mine ? 'You have ' : 'The family has ') + due.length + ' due ' + (span === 0 ? 'today' : span === 1 ? 'by tomorrow' : 'this week') + ':' : 'Nothing due ' + (span === 0 ? 'today' : span === 1 ? 'by tomorrow' : 'this week') + (mine ? ' for you.' : '.');
+    due.slice(0, 8).forEach(t => cards.push(tcard(t, '')));
+    sug = mine ? ['What’s due for everyone this week?'] : [];
+  } else if ((m = low.match(/^(?:mark\s+)?(.+?)\s+(?:is\s+|as\s+)?(?:done|finished|paid|completed)$/)) || (m = low.match(/^(?:done|finished|paid|completed)[:\s]+(.+)$/))) {
+    const t = find(m[1]);
+    if (t) {
+      put('Tasks', { id: t.id, done: true, doneAt: nowISO(), updatedAt: nowISO() }); undo.push({ op: 'put', table: 'Tasks', row: { id: t.id, done: false, doneAt: '' } });
+      let next = '';
+      if (t.recur) { const n = Object.assign({}, t, { id: uid(), due: nextDue(t), done: false, doneAt: '', eventId: '', calSig: '', createdAt: nowISO(), updatedAt: nowISO() }); put('Tasks', n); undo.push({ op: 'del', table: 'Tasks', id: n.id }); next = n.due; }
+      cards.push(Object.assign(tcard(t, 'Done'), { next }));
+      reply = 'Nice. Marked done' + (next ? ', and the next one is set.' : '.');
+    } else reply = 'I couldn’t find an open errand like “' + m[1] + '”. Check All chats for the exact name.';
+  } else if ((m = low.match(/^(?:move|reschedule|push|shift|change)\s+(.+?)\s+to\s+(.+)$/))) {
+    const t = find(m[1]), w = (demoParse('x ' + m[2], meId).tasks || [])[0] || {};
+    if (t && (w.due || w.time)) {
+      const ch = { id: t.id, updatedAt: nowISO() }, prev = { id: t.id };
+      if (w.due) { ch.due = w.due; prev.due = t.due || ''; } if (w.time) { ch.time = w.time; prev.time = t.time || ''; }
+      put('Tasks', ch); undo.push({ op: 'put', table: 'Tasks', row: prev });
+      cards.push(tcard(Object.assign({}, t, ch), 'Updated')); reply = 'Moved it.';
+    } else reply = t ? 'When should it move to? Try “move ' + t.title.toLowerCase() + ' to Friday 5pm”.' : 'I couldn’t find “' + m[1] + '” among open errands.';
+  } else {
+    const r = { items: [], tasks: [] };
+    text.split(/\s*(?:,|\band\b|\balso\b)\s+(?=(?:add|remind|ask|tell)\b)/i).forEach(pt => { const x = demoParse(pt, meId); r.items.push(...(x.items || [])); r.tasks.push(...(x.tasks || [])); });
+    (r.items || []).forEach(it => { const row = { id: uid(), list: it.list, text: it.text, by: meId, done: false, createdAt: nowISO() }; put('Lists', row); undo.push({ op: 'del', table: 'Lists', id: row.id }); });
+    if ((r.items || []).length) cards.push({ kind: 'list', list: r.items[0].list, items: r.items.map(x => x.text) });
+    (r.tasks || []).forEach(d => {
+      const row = { id: uid(), title: d.title, who: d.who || meId, by: meId, due: d.due || '', time: d.time || '', type: d.type || 'errand', amount: d.amount || '', recur: d.recur || '', remind: '', notes: '', done: false, doneAt: '', createdAt: nowISO(), updatedAt: nowISO(), group: '' };
+      put('Tasks', row); undo.push({ op: 'del', table: 'Tasks', id: row.id }); cards.push(tcard(row, 'Added'));
+    });
+    const t0 = (r.tasks || [])[0];
+    reply = cards.length ? 'Done.' + (t0 && !t0.due ? ' Want to give it a date? Say “move ' + t0.title.toLowerCase() + ' to Friday”.' : '') : 'I didn’t catch that. Try “Bitu returns library books Friday” or “add milk to groceries”.';
+    sug = ['What’s due this week?'];
+  }
+  botSay(reply, { cards, undo, suggestions: sug });
+  scrollBottom();
+}
+// The daily briefing and Gmail bank alerts arrive as messages from FamilyAssist.
+function ensureProactive() {
+  if (isGuest() || !S.loaded || !S.auth.me || me().simple || S.params.view === 'simple') return;
+  const bid = 'brief-' + S.auth.me + '-' + today();
+  if (!S.messages.some(m => m.id === bid)) {
+    const o = S.tasks.filter(t => !t.done && t.who === S.auth.me).sort(byDue);
+    const over = o.filter(t => t.due && dayDiff(t.due) < 0), tod = o.filter(t => t.due && dayDiff(t.due) === 0);
+    put('Messages', { id: bid, thread: S.auth.me, from: 'bot', text: briefing(true, over, tod, S.tasks.filter(t => !t.done && t.who === S.auth.me)), cards: JSON.stringify({ kind: 'brief', cards: over.concat(tod).slice(0, 6).map(t => tcard(t, '')), suggestions: ['What’s due this week?'] }), createdAt: nowISO(), undone: false });
+  }
+  newAlerts().forEach(a => {
+    const aid = 'al-' + a.id;
+    if (!S.messages.some(m => m.id === aid)) put('Messages', { id: aid, thread: S.auth.me, from: 'bot', text: 'From your Gmail: ' + a.title + '. ' + (a.urgency ? a.urgency + '.' : 'What should I do?'), cards: JSON.stringify({ kind: 'alert', alert: { id: a.id, from: a.from, snippet: a.snippet || a.subject || '', amount: a.amount || '' } }), createdAt: nowISO(), undone: false });
+  });
+}
+function cardHtml(c) {
+  if (c.kind === 'list') return `<div class="mcard"><div class="mr"><span class="sq" style="width:30px;height:30px;border-radius:9px;background:var(--chip)">${icon('list', '#55585F', 16)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14.5px">${c.list === 'pharmacy' ? 'Pharmacy' : 'Groceries'}</span><span style="font-size:12.5px;color:var(--soft)">${esc((c.items || []).join(', '))}</span></span></div></div>`;
+  const t = S.tasks.find(x => x.id === c.id) || c, p = P(t.who), g = t.group && G(t.group);
+  const meta = [c.verb === 'Done' ? (c.next ? 'Done · next ' + lcDue({ due: c.next }) : 'Done') : dueLabel(t), p.name, g ? g.name : '', t.recur ? RECUR[t.recur] : ''].filter(Boolean).join(' · ');
+  return `<button class="mr" data-a="openTask" data-id="${esc(t.id)}">${av(p, 30)}<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14.5px;${t.done ? 'text-decoration:line-through;color:var(--mute)' : ''}">${esc(t.title)}</span><span style="font-size:12.5px;color:${!t.done && t.due && dayDiff(t.due) < 0 ? 'var(--rust)' : 'var(--soft)'}">${c.verb && c.verb !== 'Done' ? esc(c.verb) + ' · ' : ''}${esc(meta)}</span></span>${t.amount ? `<span style="font-weight:700;font-size:13px">${esc(t.amount)}</span>` : ''}</button>`;
+}
+function botHtml(m, last) {
+  const c = pc(m), cards = c.cards || [];
+  const tasks = cards.filter(x => x.kind !== 'list'), lists = cards.filter(x => x.kind === 'list');
+  let h = m.text ? `<div class="bub" style="${c.kind === 'alert' ? 'background:#FDEDE4' : ''}">${esc(m.text)}</div>` : '';
+  if (c.kind === 'alert' && c.alert) {
+    h += `<div class="mcard" style="padding:12px;display:flex;flex-direction:column;gap:10px"><div style="font-size:12.5px;color:var(--mute)">${esc(c.alert.from)}${c.alert.amount ? ' · ' + esc(c.alert.amount) : ''}</div><div style="font-size:13.5px;line-height:1.45;color:var(--soft);font-style:italic">“${esc(c.alert.snippet)}”</div>
+    ${c.alert.state ? `<div style="font-size:13px;font-weight:600;color:var(--ok)">${c.alert.state === 'added' ? 'Added as an errand' : 'Marked as fine'}</div>` : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="qr" data-a="alertAct" data-mid="${esc(m.id)}" data-do="task">Add as errand</button><button class="qr" data-a="alertAct" data-mid="${esc(m.id)}" data-do="ok">It’s fine</button></div>`}</div>`;
+  }
+  if (tasks.length) h += `<div class="mcard">${tasks.map(cardHtml).join('')}</div>`;
+  h += lists.map(cardHtml).join('');
+  const recent = Date.now() - new Date(m.createdAt).getTime() < 48 * 36e5;
+  if ((c.undo || []).length && recent) h += m.undone ? `<span style="font-size:12.5px;color:var(--mute);padding:0 4px">Undone</span>` : `<button data-a="undo" data-mid="${esc(m.id)}" style="align-self:flex-start;font-size:13px;font-weight:600;color:var(--rust);padding:2px 4px">Undo</button>`;
+  if (last && (c.suggestions || []).length) h += `<div style="display:flex;gap:8px;flex-wrap:wrap">${c.suggestions.map(x => `<button class="qr" data-a="say" data-text="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  return h;
+}
+function vHomeChat() {
+  const m0 = me(), th = myThread(), lastBot = th.filter(m => m.from === 'bot').slice(-1)[0];
+  let day = '';
+  const body = th.map(m => {
+    const d = iso(new Date(m.createdAt)), k = dayDiff(d);
+    const div = d !== day ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><span style="flex:1;height:1px;background:#EEEEF0"></span><span style="font-size:12px;color:var(--mute);font-weight:500">${k === 0 ? 'Today' : k === -1 ? 'Yesterday' : esc(new Date(m.createdAt).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }))}</span><span style="flex:1;height:1px;background:#EEEEF0"></span></div>` : '';
+    day = d;
+    return div + (m.from === 'bot' ? botHtml(m, m === lastBot && !S.thinking) : `<div class="me-b">${esc(m.text)}</div>`);
+  }).join('');
+  const smart = S.hasClaude && !S.demo, tc = todayCount();
+  const intro = `<div class="bub">Hi ${esc(m0.name)}. Tell me what the house needs, like “Mama pays the maid on the 1st every month”, “add milk and atta to groceries” or “what’s due this week?”.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="qr" data-a="say" data-text="What’s due this week?">What’s due this week?</button></div>`;
+  return `<div style="position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px">
+    <span class="sq" style="width:40px;height:40px;border-radius:50%;background:var(--accent)">${icon('spark', '#fff', 20)}</span>
+    <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:17px">FamilyAssist</div><div style="font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${smart ? 'Text it anything the house needs' : S.demo ? 'Demo · simple rules stand in for Claude' : 'Simple mode · add an AI key for full chat'}</div></div>
+    ${syncPill()}<button data-a="go" data-s="me" aria-label="Your profile">${av(m0, 36)}</button></div>
+  <div class="page" style="padding-top:12px;padding-bottom:170px;gap:10px">
+    ${demoNote()}${offBar()}${nowBanner(S.auth.me)}
+    ${body || intro}
+    ${S.thinking ? `<div style="align-self:flex-start;display:flex;gap:5px;padding:12px 16px;background:var(--bub);border-radius:20px">${[0, .2, .4].map(d => `<span style="width:7px;height:7px;border-radius:50%;background:#8C8273;animation:dot 1.2s ${d}s infinite"></span>`).join('')}</div>` : ''}
+  </div>
+  <form data-f="say" class="composer above">
+    <input name="text" aria-label="Message FamilyAssist" placeholder="Message FamilyAssist" autocomplete="off" enterkeyhint="send"${S.thinking ? ' disabled' : ''}>
+    <button type="submit" class="sq" style="width:46px;height:46px;border-radius:50%;background:var(--ink)" aria-label="Send">${icon('send', '#fff', 18, 2.4)}</button>
+  </form>${tabs('home')}`;
+}
+function vMoney() {
+  const bills = S.tasks.filter(t => t.type === 'bill');
+  const open = bills.filter(t => !t.done).sort(byDue);
+  const paid = bills.filter(t => t.done && t.doneAt && (Date.now() - new Date(t.doneAt)) < 30 * 864e5).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+  const sumOf = a => a.reduce((s, t) => s + amtNum(t.amount), 0);
+  const ym = s => s ? s.slice(0, 7) : '';
+  const thisM = ym(today()), nextM = ym(addMonths(today().slice(0, 8) + '01', 1));
+  const overdue = open.filter(t => t.due && dayDiff(t.due) < 0);
+  const noAmt = open.filter(t => !amtNum(t.amount)).length;
+  const total = sumOf(open);
+  const mLabel = k => new Date(k + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const groups = {};
+  open.forEach(t => { const k = t.due ? (dayDiff(t.due) < 0 ? 'overdue' : ym(t.due)) : 'nodate'; (groups[k] = groups[k] || []).push(t); });
+  const order = Object.keys(groups).sort((a, b) => (a === 'overdue' ? -1 : b === 'overdue' ? 1 : a === 'nodate' ? 1 : b === 'nodate' ? -1 : a.localeCompare(b)));
+  const by = S.people.map(p => ({ p, n: sumOf(open.filter(t => t.who === p.id)), c: open.filter(t => t.who === p.id).length })).filter(x => x.c).sort((a, b) => b.n - a.n);
+  const max = Math.max(1, ...by.map(x => x.n));
+  const stat = (label, val, style) => `<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:${style ? 'var(--rust)' : 'var(--mute)'}">${label}</span><span class="serif" style="font-size:20px;${style || ''}">${val}</span></div>`;
+  return `<div class="page">${hdr('Money', 'Bills on the family list')}
+  ${offBar()}
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:16px;background:#FBF3E2;border-color:#EADBBF">
+    <div><span class="lbl" style="color:#7A4F08">Open bills</span><div class="serif" style="font-size:38px;line-height:1.1;margin-top:4px">${inr(total)}</div>
+    <div style="font-size:13px;color:var(--soft);margin-top:2px">${open.length} bill${open.length === 1 ? '' : 's'}${noAmt ? ` · ${noAmt} without an amount` : ''}</div></div>
+    <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      ${stat('Overdue', overdue.length ? inr(sumOf(overdue)) : '—', overdue.length ? 'color:var(--rust)' : '')}
+      ${stat('This month', (x => x ? inr(x) : '—')(sumOf(open.filter(t => ym(t.due) === thisM && dayDiff(t.due) >= 0))))}
+      ${stat('Next month', (x => x ? inr(x) : '—')(sumOf(open.filter(t => ym(t.due) === nextM))))}
+    </div>
+  </div>
+  ${by.length ? `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><span class="lbl">Who’s paying</span>
+    ${by.map(x => { const c = pal(x.p); return `<button class="bar" data-a="openPerson" data-id="${esc(x.p.id)}" style="width:100%">${av(x.p, 30)}<span style="width:64px;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.p.name)}</span><span class="track" aria-hidden="true"><i style="width:${Math.max(4, Math.round(100 * x.n / max))}%;background:${c.color}"></i></span><span style="font-weight:700;font-size:13.5px;white-space:nowrap;min-width:70px;text-align:right">${x.n ? inr(x.n) : x.c + ' bill' + (x.c > 1 ? 's' : '')}</span></button>`; }).join('')}</div>` : ''}
+  ${order.length ? order.map(k => `<div class="stack"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 0"><span class="lbl" style="${k === 'overdue' ? 'color:var(--rust)' : ''}">${k === 'overdue' ? 'Overdue' : k === 'nodate' ? 'No due date' : esc(mLabel(k))}</span><span style="font-size:13px;font-weight:700;${k === 'overdue' ? 'color:var(--rust)' : 'color:var(--soft)'}">${inr(sumOf(groups[k]))}</span></div>${groups[k].map(t => taskRow(t, { who: true })).join('')}</div>`).join('')
+    : emptyState('rupee', 'No open bills.', 'Add an errand with type “Bill” and an amount, or add one from an Alert.')}
+  ${paid.length ? `<div class="stack"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 0"><span class="lbl" style="color:var(--ok)">Paid · last 30 days</span><span style="font-size:13px;font-weight:700;color:var(--ok)">${inr(sumOf(paid))}</span></div>${paid.slice(0, 8).map(t => taskRow(t, { who: true })).join('')}</div>` : ''}
+  <div style="font-size:12.5px;color:var(--mute);padding:0 4px;line-height:1.45">Totals come from errands marked as bills. Recurring bills count once until they’re paid, then the next one appears.</div>
+  </div>${tabs('money')}`;
+}
+function urgency(a) {
+  if (/check now|action today/i.test(a.urgency || '')) return a.urgency;
+  if (!a.due) return a.urgency || '';
+  const n = dayDiff(a.due);
+  return n < 0 ? 'Overdue' : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due in ' + n + ' days';
+}
+function vAlerts() {
+  if (!isAdmin()) return vHome();
+  const al = newAlerts().slice().sort((a, b) => (a.kind === 'bank' ? 0 : 1) - (b.kind === 'bank' ? 0 : 1) || dayDiff(a.due) - dayDiff(b.due));
+  return `<div class="page"><div><h1 class="h1">Alerts</h1><div class="sub">Bank alerts and bills found in your Gmail that need action. Only you can see this tab.</div></div>
+  <button class="btn ghost" data-a="scan">${icon('refresh', '#2A251F', 18)}Check Gmail now</button>
+  ${al.length ? al.map(a => {
+    const u = urgency(a), when = a.received ? new Date(a.received).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+    return `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px"><span class="pill" style="background:var(--chip);border-radius:6px;font-size:11px;letter-spacing:.04em">${a.kind === 'bank' ? 'BANK' : 'EMAIL'}</span><span style="font-size:12.5px;color:var(--mute);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.from)}${when ? ' · ' + esc(when) : ''}</span>${u ? `<span class="pill" style="background:#F3DCCD;color:var(--rust);font-weight:700">${esc(u)}</span>` : ''}</div>
+      <div style="font-size:13.5px;line-height:1.45;color:var(--soft);font-style:italic">“${esc(a.snippet || a.subject)}”</div>
+      <div style="background:var(--paper);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;gap:10px"><span style="font-weight:600">${esc(a.title)}</span>${a.amount ? `<span style="font-weight:700;white-space:nowrap">${esc(a.amount)}</span>` : ''}</div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)">For<select class="field" data-c="alertWho" data-id="${esc(a.id)}" style="min-height:40px;padding:8px 34px 8px 12px;font-size:14px;flex:1">${peopleOpts(a.who || S.auth.me)}</select></label></div>
+      <div style="display:flex;gap:8px"><button class="btn primary" data-a="addAlert" data-id="${esc(a.id)}" style="width:auto;padding:11px 16px;font-size:14px">Add as errand</button><button class="btn" data-a="ignoreAlert" data-id="${esc(a.id)}" style="width:auto;padding:11px 14px;font-size:14px;color:var(--soft)">Ignore</button></div>
+    </div>`;
+  }).join('') : emptyState('bank', 'No alerts need action.', 'Gmail is checked every hour.')}
+  </div>${tabs('alerts')}`;
+}
+function vAssistant() {
+  const n = fam().map(p => p.name);
+  const sugg = [
+    (n[1] || 'Someone') + ' needs to pay the electricity bill by Friday',
+    'Add eggs, bread and paneer to groceries',
+    'Remind ' + (n[3] || n[0] || 'me') + ' to take out the recycling every week'
+  ];
+  const msgs = S.chat.map((m, i) => {
+    if (m.from === 'me') return `<div class="me-b">${esc(m.text)}</div>`;
+    if (m.error) return `<div style="align-self:flex-start;max-width:92%;color:var(--rust);font-size:14.5px;line-height:1.45;padding:2px 4px">${esc(m.error)}</div>`;
+    if (m.state === 'dismissed') return `<div style="align-self:flex-start;font-size:13px;color:var(--mute);padding:0 4px">Dismissed</div>`;
+    const drafts = (m.tasks || []).map((d, k) => { const p = P(d.who); return `<div class="card" style="padding:12px 14px;display:flex;gap:12px;align-items:flex-start">${av(p, 32)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-weight:600">${esc(d.title)}</span><span style="font-size:12.5px;color:var(--mute)">${esc(dueLabel(d))} · ${TYPES[d.type] || 'Errand'}${d.recur ? ' · ' + (RECUR[d.recur] || '') : ''}${d.amount ? ' · ' + esc(fmtAmt(d.amount)) : ''}</span>
+      ${m.state ? '' : `<select class="field" data-c="draftWho" data-i="${i}" data-k="${k}" style="min-height:38px;padding:7px 34px 7px 12px;font-size:14px;margin-top:4px">${peopleOpts(d.who)}</select>`}</div></div>`; }).join('');
+    const items = (m.items || []).length ? `<div class="card" style="padding:6px 14px">${m.items.map(x => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0"><span style="width:16px;height:16px;border-radius:5px;border:2px solid var(--line2)"></span>${esc(x.text)} <span style="color:var(--mute);font-size:12.5px">· ${esc((LISTS.find(l => l[0] === x.list) || LISTS[0])[1])}</span></div>`).join('')}</div>` : '';
+    const has = (m.tasks || []).length || (m.items || []).length;
+    const btns = !has ? '' : m.state === 'added' ? `<span style="font-size:13px;font-weight:600;color:var(--ok);padding:0 4px">Done. Everyone can see it.</span>`
+      : `<div style="display:flex;gap:8px"><button class="btn primary" data-a="acceptDraft" data-i="${i}" style="width:auto;padding:11px 16px;font-size:14px">${(m.tasks || []).length ? ((m.tasks.length > 1) ? 'Assign all' : 'Assign') : 'Add to list'}</button><button class="btn" data-a="dismissDraft" data-i="${i}" style="width:auto;padding:11px 14px;font-size:14px;color:var(--soft)">Not now</button></div>`;
+    return `<div style="align-self:flex-start;width:94%;display:flex;flex-direction:column;gap:8px">${m.reply ? `<div style="line-height:1.45;padding:2px 4px">${esc(m.reply)}</div>` : ''}${drafts}${items}${btns}</div>`;
+  }).join('');
+  const off = !S.demo && !S.hasClaude;
+  return `<div class="page" style="padding-bottom:110px;min-height:100vh">
+  ${hdr('Assistant', 'Type or dictate. I’ll sort out who does what.')}
+  ${off ? `<div class="empty" style="text-align:left">The assistant needs a Claude API key. Add <b>CLAUDE_API_KEY</b> under Apps Script → Project Settings → Script properties.</div>` : ''}
+  ${S.demo ? `<div style="font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:12px;padding:9px 12px">Demo · simple rules stand in for Claude here</div>` : ''}
+  ${!S.chat.length ? `<div class="stack" style="padding-top:6px"><span class="serif" style="font-size:24px;line-height:1.2;padding:0 4px 4px">What needs doing at home?</span>${sugg.map(s => `<button class="card" data-a="suggest" data-text="${esc(s)}" style="padding:13px 15px;line-height:1.35">${esc(s)}</button>`).join('')}</div>` : ''}
+  <div class="stack" style="gap:12px">${msgs}${S.thinking ? `<div style="align-self:flex-start;display:flex;gap:5px;padding:12px 16px" class="card">${[0, .2, .4].map(d => `<span style="width:7px;height:7px;border-radius:50%;background:#8C8273;animation:dot 1.2s ${d}s infinite"></span>`).join('')}</div>` : ''}</div>
+  </div>
+  <form data-f="chat" style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;z-index:6">
+    <input name="text" class="field" placeholder="Ask for anything" autocomplete="off" enterkeyhint="send" style="border-radius:999px;min-height:46px;padding:11px 16px">
+    <button type="submit" class="sq" style="width:46px;height:46px;border-radius:50%;background:var(--ink)" aria-label="Send">${icon('send', '#fff', 18, 2.4)}</button>
+  </form>`;
+}
+function vAddMember() {
+  const used = S.people.map(p => Number(p.color));
+  const free = Math.max(0, PAL.findIndex((_, i) => !used.includes(i)));
+  return `<form data-f="member" class="page">
+  ${hdr('Add family member')}
+  <label class="f"><span class="lbl">Name</span><input class="field" name="name" required placeholder="e.g. Meera" autocomplete="off"></label>
+  <label class="f"><span class="lbl">Relationship</span><select class="field" name="rel">${RELS.map(r => `<option>${r}</option>`).join('')}</select></label>
+  <div class="f" style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Colour</span><div style="display:flex;gap:12px;flex-wrap:wrap">${PAL.map((c, i) => `<label style="position:relative;cursor:pointer"><input type="radio" name="color" value="${i}" ${i === free ? 'checked' : ''} style="position:absolute;opacity:0;inset:0;margin:0"><span class="sw" style="display:block;width:36px;height:36px;border-radius:50%;background:${c.color}"></span></label>`).join('')}</div></div>
+  <label class="f"><span class="lbl">Email · for the morning summary</span><input class="field" name="email" type="email" placeholder="name@gmail.com" autocomplete="off"></label>
+  <label class="f"><span class="lbl">WhatsApp number</span><input class="field" name="phone" type="tel" placeholder="+91 98xxx xxxxx"></label>
+  <label class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Simple view</span><span style="font-size:12.5px;line-height:1.35;color:var(--mute)">Big type, only their tasks and one Done button</span></span><input type="checkbox" name="simple" style="width:24px;height:24px;accent-color:#3E6640"></label>
+  <button class="btn primary" type="submit">Add to the family</button>
+  </form><style>input[name=color]:checked+.sw{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}</style>`;
+}
+function vMe() {
+  const m = me(), base = S.appUrl || '';
+  const simple = S.people.filter(p => p.simple);
+  return `<div class="page">${hdr('You')}
+  <div class="card row" style="cursor:default;padding:16px">${av(m, 52)}<div style="flex:1"><div style="font-weight:600;font-size:17px">${esc(m.name)}</div><div style="font-size:13px;color:var(--mute)">Signed in on this phone${m.admin ? ' · sees Alerts' : ''}</div></div></div>
+  <div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Family sheet</span><span style="font-size:12.5px;color:var(--mute)">${S.demo ? 'Demo data on this phone' : S.outbox.length ? S.outbox.length + ' change' + (S.outbox.length > 1 ? 's' : '') + ' waiting to be saved' : 'Everything saved · checks every 30 seconds'}</span></span>${syncPill()}</div>
+  <div class="stack"><button class="btn ghost" data-a="switchUser">Switch person</button><button class="btn ghost" data-a="refresh">${icon('refresh', '#2A251F', 18)}Refresh now</button></div>
+  <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="lbl">Add to your home screen</span>
+    <div style="font-size:14px;line-height:1.5"><b>iPhone:</b> open the app link in Safari → Share → Add to Home Screen.<br><b>Android:</b> open it in Chrome → ⋮ menu → Add to Home screen.</div></div>
+  ${simple.length && base ? `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><span class="lbl">Simple-view links</span><div style="font-size:13.5px;color:var(--mute);line-height:1.45">Open this on their phone and add it to the home screen. It skips the name picker.</div>${simple.map(p => `<div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:600">${esc(p.name)}</span><code class="url">${esc(base + (base.includes('?') ? '&' : '?') + 'view=simple&person=' + encodeURIComponent(p.id))}</code></div>`).join('')}</div>` : ''}
+  <button class="btn" data-a="signOut" style="color:var(--rust)">Sign out on this phone</button>
+  </div>`;
+}
+function vSimple() {
+  const m = me();
+  const mine = S.tasks.filter(t => t.who === m.id && (!t.done || String(t.doneAt).slice(0, 10) === today().slice(0, 10) || dayDiff(String(t.doneAt).slice(0, 10)) === 0))
+    .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || byDue(a, b));
+  const n = mine.filter(t => !t.done).length;
+  const caller = S.people.find(p => p.admin && p.id !== m.id && p.phone) || S.people.find(p => p.id !== m.id && p.phone);
+  const canSpeak = 'speechSynthesis' in window;
+  return `<div class="page" style="padding-bottom:160px;gap:18px">
+  ${demoNote()}${S.offline && !S.demo ? `<div class="offbar" style="font-size:17px">No internet right now. Your ticks are saved and will reach the family later.</div>` : ''}
+  ${nowBanner(m.id, true)}
+  <div><h1 class="h1" style="font-size:34px;color:#8A5A0A">Good ${greet()}, ${esc(m.name)}</h1><div style="font-size:20px;line-height:1.35;color:var(--soft);margin-top:6px">${n ? `You have ${n} thing${n > 1 ? 's' : ''} to do.` : 'Nothing left to do. Enjoy your day.'}</div></div>
+  ${canSpeak || caller ? `<div style="display:flex;gap:10px">
+    ${canSpeak ? `<button data-a="readAloud" class="bigbtn" style="flex:1;background:var(--card);border:2px solid #EADBBF;font-size:18px">${icon('speak', '#8A5A0A', 26)}Read my list</button>` : ''}
+    ${caller ? `<a href="tel:${esc(String(caller.phone).replace(/[^\d+]/g, ''))}" class="bigbtn" style="flex:1;background:var(--card);border:2px solid #EADBBF;font-size:18px;color:var(--ink);text-decoration:none">${icon('phone', '#3E6640', 24)}Call ${esc(caller.name)}</a>` : ''}
+  </div>` : ''}
+  ${mine.map(t => `<div class="card" style="border:2px solid #EADBBF;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px;${t.done ? 'opacity:.6' : ''}">
+    <div><div style="font-size:23px;font-weight:700;line-height:1.25">${esc(t.title)}</div><div style="font-size:18px;color:var(--soft);margin-top:6px">${esc(dueLabel(t))}</div><div style="font-size:16px;color:var(--mute);margin-top:4px">From ${esc(P(t.by).name)}</div></div>
+    ${t.done ? `<button data-a="toggle" data-id="${esc(t.id)}" style="height:60px;border-radius:18px;background:#DCE8D6;color:#2F5232;font-size:19px;font-weight:600;text-align:center">Finished · tap to undo</button>`
+      : `<button data-a="toggle" data-id="${esc(t.id)}" style="height:62px;border-radius:18px;background:var(--ok);color:#fff;font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px">${icon('tick', '#fff', 24, 3)}Done</button>`}
+  </div>`).join('')}
+  ${S.params.view === 'simple' ? '' : `<button data-a="switchUser" style="color:var(--mute);font-size:15px;padding:12px;text-align:center">Not ${esc(m.name)}? Switch person</button>`}
+  </div>
+  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;padding:18px 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(rgba(247,242,232,0),var(--paper) 35%)">
+    <button data-a="go" data-s="simpleAsk" style="width:100%;height:76px;border-radius:24px;background:var(--accent);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 12px 26px -10px rgba(140,60,20,.6)">${icon('mic', '#fff', 28)}Ask the family</button></div>`;
+}
+function vSimpleAsk() {
+  const admin = (S.people.find(p => p.admin && p.id !== S.auth.me) || S.people.find(p => p.id !== S.auth.me) || me()).id;
+  return `<form data-f="simpleAsk" class="page" style="gap:20px">
+  <div style="display:flex;align-items:center;gap:12px"><button type="button" class="back" data-a="back" style="width:52px;height:52px" aria-label="Back">${icon('back', '#2A251F', 22, 2.4)}</button><span class="serif" style="font-size:28px;color:#8A5A0A">What do you need?</span></div>
+  <textarea name="text" class="field" rows="4" required aria-label="What do you need?" placeholder="e.g. Please bring my BP tablets today" style="font-size:22px;line-height:1.35;border-radius:20px;padding:16px">${esc(S.askDraft || '')}</textarea>
+  ${SR && !S.srBlocked ? `<button type="button" data-a="listen" class="bigbtn${S.listening ? ' listening' : ''}" style="background:${S.listening ? 'var(--accent)' : 'var(--card)'};color:${S.listening ? '#fff' : 'var(--ink)'};border:2px solid ${S.listening ? 'var(--accent)' : '#EADBBF'}">${icon('mic', S.listening ? '#fff' : '#B5552E', 26)}${S.listening ? 'Listening… tap to stop' : 'Tap and speak'}</button>` : ''}
+  <div style="font-size:17px;color:var(--soft);line-height:1.4;display:flex;gap:10px;align-items:flex-start">${icon('mic', '#B5552E', 22)}<span>${SR && !S.srBlocked ? 'Or tap the microphone on your keyboard.' : 'To speak instead of typing, tap the microphone on your keyboard.'}</span></div>
+  <label class="f"><span style="font-size:17px;font-weight:600">Send to</span><select name="who" class="field" style="font-size:20px;min-height:60px">${peopleOpts(admin)}</select></label>
+  <button type="submit" style="height:68px;border-radius:20px;background:var(--ink);color:#fff;font-size:21px;font-weight:700;text-align:center">Send to family</button>
+  <button type="button" data-a="back" style="height:56px;font-size:19px;font-weight:600;color:var(--soft);text-align:center">Cancel</button>
+  </form>`;
+}
+
+/* ---------- demo backend (only when not running inside Apps Script) ---------- */
+const Demo = {
+  db() {
+    let d = load('fa-demo');
+    if (!d) { d = demoSeed(); save('fa-demo', d); }
+    if (!d.messages) { d.messages = []; save('fa-demo', d); }
+    if (!d.groups) { const x = demoGroups(); d.groups = x.groups; d.people = d.people.concat(x.guests); d.tasks = d.tasks.concat(x.tasks); save('fa-demo', d); }
+    return d;
+  },
+  // Mirrors the server rules in Code.gs so the demo behaves the same.
+  api(req) {
+    const d = this.db();
+    const ids = s => String(s || '').split(',').filter(Boolean);
+    const live = g => !(g.archived === true || g.archived === 'TRUE') && (g.kind !== 'timebound' || !g.end || dayDiff(g.end) >= 0);
+    const byCode = c => d.groups.find(g => g.code && g.code === String(c || '').toUpperCase() && live(g));
+    const strip = p => { const c = Object.assign({}, p); delete c.token; return c; };
+    if (req.action === 'peek') { const g = byCode(req.code); if (!g) return { error: 'This invite link has expired or been replaced. Ask for a new one.' }; return { group: g, by: (d.people.find(p => p.id === g.by) || {}).name || 'The family', members: ids(g.members).length }; }
+    if (req.action === 'join') {
+      const g = byCode(req.code); if (!g) return { error: 'This invite link has expired or been replaced. Ask for a new one.' };
+      let p = req.token && d.people.find(x => x.guest && x.token === req.token);
+      if (!p) { const name = String(req.name || '').trim(); if (!name) return { error: 'Please enter your name' }; p = { id: 'g-' + uid(), name, rel: 'Guest', color: 6, email: req.email || '', phone: req.phone || '', simple: false, admin: false, guest: true, token: 'demo-' + uid() + uid(), note: req.note || '', createdAt: nowISO() }; d.people.push(p); }
+      if (!ids(g.members).includes(p.id)) g.members = ids(g.members).concat(p.id).join(',');
+      save('fa-demo', d); return { token: p.token, me: p.id, group: g.id };
+    }
+    if (String(req.pin) !== '2026') {
+      const gp = req.token && d.people.find(x => x.guest && x.token === req.token);
+      if (!gp) return { error: req.token ? 'This invite is no longer active' : 'Wrong PIN', invite: !!req.token };
+      const mine = d.groups.filter(g => live(g) && ids(g.members).includes(gp.id)), allowed = mine.map(g => g.id);
+      const okWho = (gid, pid) => { const g = mine.find(x => x.id === gid); return !!g && ids(g.members).includes(pid); };
+      switch (req.action) {
+        case 'bootstrap': { const mem = {}; mine.forEach(g => ids(g.members).forEach(i => { mem[i] = 1; })); return { guest: true, me: gp.id, people: d.people.filter(p => mem[p.id]).map(p => ({ id: p.id, name: p.name, rel: p.guest ? (p.note || 'Guest') : p.rel, color: p.color, guest: !!p.guest, note: p.note || '', email: p.id === gp.id ? p.email : '', phone: p.id === gp.id ? p.phone : '' })), tasks: d.tasks.filter(t => allowed.includes(t.group)), groups: mine.map(g => { const c = Object.assign({}, g); delete c.code; return c; }), lists: [], alerts: [], hasClaude: false, appUrl: location.href.split('?')[0] }; }
+        case 'upsert': {
+          if (req.table === 'People') { if (req.row.id !== gp.id) return { error: 'Not allowed' }; ['name', 'email', 'phone', 'note'].forEach(k => { if (k in req.row) gp[k] = req.row[k]; }); save('fa-demo', d); return { row: strip(gp) }; }
+          if (req.table !== 'Tasks') return { error: 'Not allowed' };
+          const cur = d.tasks.find(t => t.id === req.row.id);
+          if (cur && !allowed.includes(cur.group)) return { error: 'Not allowed' };
+          const gid = 'group' in req.row ? req.row.group : cur && cur.group, who = 'who' in req.row ? req.row.who : cur && cur.who;
+          if (!allowed.includes(gid) || (who && !okWho(gid, who))) return { error: 'Not allowed' };
+          if (cur) Object.assign(cur, req.row); else d.tasks.push(Object.assign({}, req.row)); save('fa-demo', d); return { row: req.row };
+        }
+        case 'remove': { const cur = d.tasks.find(t => t.id === req.id); if (req.table !== 'Tasks' || (cur && !allowed.includes(cur.group))) return { error: 'Not allowed' }; d.tasks = d.tasks.filter(t => t.id !== req.id); save('fa-demo', d); return { ok: true }; }
+        case 'leave': { const g = mine.find(x => x.id === req.group); if (!g) return { error: 'Not allowed' }; g.members = ids(g.members).filter(i => i !== gp.id).join(','); save('fa-demo', d); return { ok: true }; }
+      }
+      return { error: 'Not allowed' };
+    }
+    switch (req.action) {
+      case 'bootstrap': { const m = d.people.find(p => p.id === req.me); return { people: d.people.map(p => Object.assign({}, p)), tasks: d.tasks, lists: d.lists, groups: d.groups, messages: (d.messages || []).filter(x => x.thread === req.me), alerts: m && m.admin ? d.alerts.filter(a => a.status === 'new') : [], hasClaude: false, appUrl: location.href.split('?')[0] }; }
+      case 'removeMember': return { ok: true };
+      case 'upsert': { const k = tableKey(req.table), a = d[k], i = a.findIndex(x => x.id === req.row.id); if (i >= 0) a[i] = Object.assign({}, a[i], req.row); else a.push(Object.assign({}, req.row)); save('fa-demo', d); return { row: req.row }; }
+      case 'remove': { const k = tableKey(req.table); d[k] = d[k].filter(x => x.id !== req.id); save('fa-demo', d); return { ok: true }; }
+      case 'assistant': return demoParse(req.text, req.me);
+      case 'scan': return { count: 0 };
+    }
+    return { error: 'Unknown action' };
+  }
+};
+function demoParse(text, meId) {
+  const low = text.toLowerCase(), cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const lm = low.match(/add (.+?) to (the )?(grocer\w*|pharmacy|shopping)/);
+  if (lm) {
+    const list = lm[3].startsWith('pharm') ? 'pharmacy' : 'groceries';
+    const items = lm[1].split(/,\s*|\s+and\s+/).map(s => cap(s.trim())).filter(Boolean);
+    return { reply: `I'll add ${items.length} item${items.length > 1 ? 's' : ''} to ${list === 'pharmacy' ? 'Pharmacy' : 'Groceries'}.`, tasks: [], items: items.map(t => ({ list, text: t })) };
+  }
+  const named = fam().find(p => new RegExp('\\b' + p.name.toLowerCase().replace(/[^a-z0-9 ]/g, '') + '\\b').test(low));
+  const who = named ? named.id : meId;
+  const wd = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const dm = low.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+  let due = /today|tonight/.test(low) ? today() : /tomorrow/.test(low) ? addDays(today(), 1) : '';
+  if (!due && dm) { const diff = (wd.indexOf(dm[1]) - new Date().getDay() + 7) % 7 || 7; due = addDays(today(), diff); }
+  const tm = low.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+  const time = tm ? String((+tm[1] % 12) + (tm[3] === 'pm' ? 12 : 0)).padStart(2, '0') + ':' + (tm[2] || '00') : '';
+  const type = /pay|bill|fee|recharge/.test(low) ? 'bill' : /doctor|appointment|ptm|dentist|clinic/.test(low) ? 'appt' : /every|daily|weekly|monthly/.test(low) ? 'chore' : 'errand';
+  const recur = /every day|daily/.test(low) ? 'daily' : /every week|weekly/.test(low) ? 'weekly' : /every month|monthly/.test(low) ? 'monthly' : '';
+  const amt = (text.match(/(?:₹|rs\.?\s?)([\d,]+)/i) || [])[1];
+  let title = text.replace(/^(please\s+)?(remind|ask|tell|get)\s+\S+\s+(to\s+)?/i, '').replace(named ? new RegExp('^' + named.name + '\\s+(needs to|should|has to|must|will)\\s+', 'i') : /^$/, '')
+    .replace(/\b(today|tonight|tomorrow( evening| morning)?|this week|by \w+day|on \w+day|\w+day|every (day|week|month)|daily|weekly|monthly|at \d{1,2}(:\d{2})?\s*(am|pm)?)\b/ig, '').replace(/\s+/g, ' ').trim().replace(/[.,!]$/, '');
+  return { reply: `Here's the errand for ${P(who).name}. Change who it's for if needed.`, tasks: [{ title: cap(title) || 'New errand', who, due, time, type, amount: amt ? '₹' + amt : '', recur }], items: [] };
+}
+function demoSeed() {
+  const d = n => addDays(today(), n), ts = nowISO();
+  const people = [
+    { id: 'sanjay', name: 'Papa', rel: 'Me', color: 0, email: '', phone: '', simple: false, admin: true },
+    { id: 'tulsi', name: 'Mama', rel: 'Spouse', color: 1, email: '', phone: '', simple: false, admin: false },
+    { id: 'mom', name: 'Dadi', rel: 'Grandparent', color: 2, email: '', phone: '', simple: true, admin: false },
+    { id: 'ashwin', name: 'Bitu', rel: 'Child', color: 3, email: '', phone: '', simple: false, admin: false },
+    { id: 'beti', name: 'Beti', rel: 'Child', color: 4, email: '', phone: '', simple: false, admin: false }];
+  const T = (title, who, by, due, type, x) => Object.assign({ id: uid(), title, who, by, due, time: '', type, amount: '', recur: '', notes: '', done: false, doneAt: '', createdAt: ts, updatedAt: ts }, x || {});
+  const tasks = [
+    T('Pay electricity bill', 'sanjay', 'tulsi', d(2), 'bill', { amount: '₹3,240' }), T('Pick up dry cleaning', 'sanjay', 'tulsi', d(0), 'errand', { time: '18:00' }),
+    T('Renew car insurance', 'sanjay', 'sanjay', d(8), 'bill', { amount: '₹18,600' }), T('Call bank about FD renewal', 'sanjay', 'sanjay', d(0), 'errand', { time: '10:30' }), T("Bitu's PTM at school", 'tulsi', 'tulsi', d(3), 'appt', { time: '10:00' }),
+    T('Order groceries for the week', 'tulsi', 'mom', d(1), 'errand'), T('Call plumber about kitchen tap', 'tulsi', 'sanjay', '', 'errand'),
+    T('Dr. Rao checkup (BP)', 'mom', 'sanjay', d(4), 'appt', { time: '11:30' }), T('Water the balcony plants', 'mom', 'mom', d(0), 'chore', { recur: 'daily', time: '17:00' }),
+    T('Collect courier from Mrs. Iyer', 'mom', 'tulsi', d(0), 'errand'), T('Take out recycling', 'ashwin', 'tulsi', d(5), 'chore', { recur: 'weekly' }),
+    T('Return library books', 'ashwin', 'mom', d(2), 'errand'), T('Buy science project supplies', 'ashwin', 'ashwin', d(1), 'errand')];
+  const L = (list, text, by, done) => ({ id: uid(), list, text, by, done: !!done, createdAt: ts });
+  const lists = [L('groceries', 'Milk, 2 L', 'mom'), L('groceries', 'Atta, 5 kg', 'tulsi'), L('groceries', 'Bananas', 'ashwin'), L('groceries', 'Coriander', 'mom', true), L('groceries', 'Dishwasher tablets', 'sanjay'), L('pharmacy', "Dadi's BP tablets", 'tulsi'), L('pharmacy', 'Band-aids', 'ashwin')];
+  const Al = (id, from, subject, snippet, title, who, due, amount, urgency) => ({ id, source: 'email', from, subject, snippet, received: ts, kind: 'bank', title, who, due, amount, urgency, status: 'new' });
+  const alerts = [
+    Al('a1', 'ICICI Bank', 'NACH debit failed', 'NACH debit of Rs 10,000 towards SIP failed due to insufficient balance in a/c XX2290.', 'Fix failed payment of ₹10,000 · ICICI Bank', 'sanjay', d(0), '₹10,000', 'Action today'),
+    Al('a2', 'Axis Bank', 'Debit alert', 'Rs 18,499 debited from a/c XX5531 at AMAZON. Not you? Call 1860 419 5555.', 'Check ₹18,499 debit · Axis Bank', 'sanjay', d(0), '₹18,499', 'Check now'),
+    Al('a3', 'HDFC Bank', 'Your credit card statement', 'Statement for card XX4417: total due Rs 42,380, minimum due Rs 2,120. Please pay by the due date.', 'Pay HDFC Bank card bill', 'sanjay', d(7), '₹42,380', ''),
+    Al('a4', 'State Bank of India', 'Update your KYC', 'KYC for a/c XX8812 is due for periodic update. Update by month end to avoid restrictions.', 'Update KYC with State Bank of India', 'tulsi', d(19), '', '')];
+  const x = demoGroups();
+  return { people: people.concat(x.guests), tasks: tasks.concat(x.tasks), lists, alerts, groups: x.groups };
+}
+function demoGroups() {
+  const d = n => addDays(today(), n), ts = nowISO();
+  const groups = [
+    { id: 'grp-reno', name: 'Kitchen renovation', kind: 'timebound', start: d(-12), end: d(30), color: 5, members: 'sanjay,tulsi,g-ravi', code: 'K7RENOVA', by: 'tulsi', archived: false, createdAt: ts, updatedAt: ts },
+    { id: 'grp-college', name: 'Bitu’s college applications', kind: 'ongoing', start: d(-40), end: '', color: 4, members: 'sanjay,tulsi,ashwin,g-meera', code: 'CLG4ASHW', by: 'sanjay', archived: false, createdAt: ts, updatedAt: ts }];
+  // Demo-only tokens: in the real app these are random and never sent to family phones.
+  const guests = [
+    { id: 'g-ravi', name: 'Ravi', rel: 'Guest', color: 6, email: '', phone: '', simple: false, admin: false, guest: true, token: 'demo-ravi-token-0001', note: 'Contractor', createdAt: ts },
+    { id: 'g-meera', name: 'Meera', rel: 'Guest', color: 7, email: '', phone: '', simple: false, admin: false, guest: true, token: 'demo-meera-token-0001', note: 'College counsellor', createdAt: ts }];
+  const T = (title, who, by, due, group, x) => Object.assign({ id: uid(), title, who, by, due, time: '', type: 'errand', amount: '', recur: '', notes: '', done: false, doneAt: '', createdAt: ts, updatedAt: ts, group }, x || {});
+  const tasks = [
+    T('Confirm granite colour', 'tulsi', 'g-ravi', d(1), 'grp-reno'), T('Send revised cabinet quote', 'g-ravi', 'tulsi', d(2), 'grp-reno'),
+    T('Plumbing rough-in', 'g-ravi', 'tulsi', d(-1), 'grp-reno'), T('Pay 2nd instalment to Ravi', 'sanjay', 'tulsi', d(5), 'grp-reno', { type: 'bill', amount: '₹1,20,000' }),
+    T('Shortlist 8 colleges', 'ashwin', 'g-meera', d(6), 'grp-college'), T('Review SOP draft', 'g-meera', 'ashwin', d(3), 'grp-college'),
+    T('Book SAT slot', 'ashwin', 'sanjay', d(10), 'grp-college', { type: 'appt' }), T('Pay Common App fees', 'sanjay', 'g-meera', d(14), 'grp-college', { type: 'bill', amount: '₹8,500' })];
+  return { groups, guests, tasks };
+}
+
+boot();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
